@@ -1,0 +1,68 @@
+/* Avatar CSS animations */
+
+.avatar-container {
+  will-change: transform;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.avatar-head-idle {
+  animation: headIdleDrift 5s ease-in-out infinite;
+}
+
+.avatar-head-speaking {
+  animation: headSpeakingBob 0.6s ease-in-out infinite alternate;
+}
+
+.avatar-head-thinking {
+  animation: headThinkingTilt 3s ease-in-out infinite alternate;
+}
+
+.avatar-head-listening {
+  animation: headListeningAttention 4s ease-in-out infinite alternate;
+}
+
+@keyframes headIdleDrift {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(0.5deg);
+  }
+}
+
+@keyframes headSpeakingBob {
+  0% {
+    transform: translateY(0px) scale(1) rotate(0deg);
+  }
+  100% {
+    transform: translateY(-3px) scale(1.008) rotate(-0.5deg);
+  }
+}
+
+@keyframes headThinkingTilt {
+  0% {
+    transform: rotate(0deg) translateY(0);
+  }
+  100% {
+    transform: rotate(2deg) translateY(-2px);
+  }
+}
+
+@keyframes headListeningAttention {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    transform: scale(1.015) translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-head-idle,
+  .avatar-head-speaking,
+  .avatar-head-thinking,
+  .avatar-head-listening {
+    animation: none !important;
+    transform: none !important;
+  }
+}
