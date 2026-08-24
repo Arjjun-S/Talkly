@@ -1,8 +1,9 @@
 import { Router } from 'express';
-import { respondTutorHandler } from '../controllers/tutor.controller';
+import { respondTutorHandler, saveAlignmentHandler } from '../controllers/tutor.controller';
 
 const router = Router();
 
 router.post('/respond', respondTutorHandler);
+router.post('/alignment', saveAlignmentHandler);
 
 export default router;

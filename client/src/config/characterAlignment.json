@@ -1,0 +1,32 @@
+{
+  "faceBody": {
+    "x": 0,
+    "y": 0,
+    "scale": 1,
+    "rotation": 0
+  },
+  "eyes": {
+    "x": -4,
+    "y": 9,
+    "scale": 0.34,
+    "rotation": 0
+  },
+  "eyebrows": {
+    "x": -4,
+    "y": 0,
+    "scale": 0.34,
+    "rotation": 0
+  },
+  "mouthClosed": {
+    "x": -4,
+    "y": 14,
+    "scale": 0.26,
+    "rotation": 0
+  },
+  "mouthTalking": {
+    "x": -3,
+    "y": 19,
+    "scale": 0.44,
+    "rotation": 0
+  }
+}
