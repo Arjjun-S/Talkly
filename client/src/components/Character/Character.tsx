@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useCallback, useImperativeHandle, forwardRef, useState } from 'react';
 import gsap from 'gsap';
-import { getAlignmentConfig, CharacterAlignmentConfig } from '../../utils/alignmentStorage';
+import { getAlignmentConfig, CharacterAlignmentConfig, AssetLayerKey } from '../../utils/alignmentStorage';
 
 export type ExpressionState = 'idle' | 'blink' | 'talk' | 'laugh' | 'surprise';
 
@@ -15,38 +15,61 @@ export interface CharacterProps {
   expression?: ExpressionState;
   isTalking?: boolean;
   className?: string;
-  alignmentConfig?: CharacterAlignmentConfig; // Optional override config for live alignment editing
+  alignmentConfig?: CharacterAlignmentConfig; // Live alignment config override for editor
+  visibleLayers?: Record<AssetLayerKey, boolean>; // Layer visibility override for editor
+  selectedLayer?: AssetLayerKey; // Highlights selected layer in editor
+  layerZIndices?: Record<AssetLayerKey, number>; // Dynamic z-index overrides for editor
   onExpressionComplete?: () => void;
 }
+
+const DEFAULT_Z_INDICES: Record<AssetLayerKey, number> = {
+  faceBody: 10,
+  eyes: 20,
+  eyebrows: 25,
+  mouthClosed: 30,
+  mouthTalking: 31,
+};
+
+const DEFAULT_VISIBILITY: Record<AssetLayerKey, boolean> = {
+  faceBody: true,
+  eyes: true,
+  eyebrows: true,
+  mouthClosed: true,
+  mouthTalking: false,
+};
 
 export const Character = forwardRef<CharacterRef, CharacterProps>(({
   expression = 'idle',
   isTalking = false,
   className = '',
   alignmentConfig: externalConfig,
+  visibleLayers: externalVisibility,
+  selectedLayer,
+  layerZIndices: externalZIndices,
   onExpressionComplete,
 }, ref) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const faceBodyRef = useRef<HTMLImageElement>(null);
+  const faceBodyRef = useRef<HTMLDivElement>(null);
   const eyesWrapperRef = useRef<HTMLDivElement>(null);
   const eyesRef = useRef<HTMLImageElement>(null);
   const eyebrowsWrapperRef = useRef<HTMLDivElement>(null);
   const eyebrowsRef = useRef<HTMLImageElement>(null);
-  const mouthWrapperRef = useRef<HTMLDivElement>(null);
-  const mouthClosedRef = useRef<HTMLImageElement>(null);
-  const mouthTalkingRef = useRef<HTMLImageElement>(null);
+  const mouthClosedRef = useRef<HTMLDivElement>(null);
+  const mouthTalkingRef = useRef<HTMLDivElement>(null);
 
-  // Active alignment configuration (from props or single source of truth storage)
+  // Single Source of Truth Alignment Config
   const [config, setConfig] = useState<CharacterAlignmentConfig>(externalConfig || getAlignmentConfig());
 
-  // Update internal state when external config prop changes
+  // Reload config when external prop changes or component updates
   useEffect(() => {
     if (externalConfig) {
       setConfig(externalConfig);
+    } else {
+      setConfig(getAlignmentConfig());
     }
   }, [externalConfig]);
 
-  // Internal state refs
+  // Internal animation state refs
   const currentExprRef = useRef<ExpressionState>(expression);
   const talkingRef = useRef<boolean>(isTalking);
 
@@ -64,7 +87,7 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
     talkingRef.current = isTalking;
   }, [isTalking]);
 
-  // Blink animation (0.08s - 0.15s vertical scale toward closed)
+  // Blink animation
   const triggerBlink = useCallback(() => {
     if (!eyesRef.current) return;
     gsap.timeline()
@@ -128,7 +151,6 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
       const isCurrentlyTalking = talkingRef.current;
       const activeExpr = isCurrentlyTalking ? 'talk' : currentExprRef.current;
 
-      // Read saved base transform configurations
       const cfg = config;
 
       switch (activeExpr) {
@@ -139,32 +161,50 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
         }
 
         case 'talk': {
-          // TALK: Alternate between mouth-closed and mouth-talking with subtle irregular timing
+          // TALK: Alternate visibility between mouth-closed and mouth-talking
           const talkTl = gsap.timeline({ repeat: -1 });
           talkTl
-            .set(mouthClosed, { opacity: 0 })
-            .set(mouthTalking, { opacity: 1 })
+            .set(mouthClosed, { display: 'none' })
+            .set(mouthTalking, { display: 'block' })
             .to(mouthTalking, { duration: 0.12 })
-            .set(mouthClosed, { opacity: 1 })
-            .set(mouthTalking, { opacity: 0 })
+            .set(mouthClosed, { display: 'block' })
+            .set(mouthTalking, { display: 'none' })
             .to(mouthClosed, { duration: 0.16 })
-            .set(mouthClosed, { opacity: 0 })
-            .set(mouthTalking, { opacity: 1 })
+            .set(mouthClosed, { display: 'none' })
+            .set(mouthTalking, { display: 'block' })
             .to(mouthTalking, { duration: 0.09 })
-            .set(mouthClosed, { opacity: 1 })
-            .set(mouthTalking, { opacity: 0 })
+            .set(mouthClosed, { display: 'block' })
+            .set(mouthTalking, { display: 'none' })
             .to(mouthClosed, { duration: 0.14 });
 
           talkTlRef.current = talkTl;
 
-          gsap.to(faceBody, { x: cfg.faceBody.x, y: cfg.faceBody.y, scale: cfg.faceBody.scale, rotation: cfg.faceBody.rotation, duration: 0.3 });
-          gsap.to(eyesWrapper, { x: cfg.eyes.x, y: cfg.eyes.y, scale: cfg.eyes.scale, rotation: cfg.eyes.rotation, duration: 0.3 });
-          gsap.to(eyebrowsWrapper, { x: cfg.eyebrows.x, y: cfg.eyebrows.y, scale: cfg.eyebrows.scale, rotation: cfg.eyebrows.rotation, duration: 0.3 });
+          gsap.to(faceBody, {
+            x: cfg.faceBody.x,
+            y: cfg.faceBody.y,
+            scale: cfg.faceBody.scale,
+            rotation: cfg.faceBody.rotation,
+            duration: 0.3,
+          });
+          gsap.to(eyesWrapper, {
+            x: cfg.eyes.x,
+            y: cfg.eyes.y,
+            scale: cfg.eyes.scale,
+            rotation: cfg.eyes.rotation,
+            duration: 0.3,
+          });
+          gsap.to(eyebrowsWrapper, {
+            x: cfg.eyebrows.x,
+            y: cfg.eyebrows.y,
+            scale: cfg.eyebrows.scale,
+            rotation: cfg.eyebrows.rotation,
+            duration: 0.3,
+          });
           break;
         }
 
         case 'surprise': {
-          // SURPRISE: Move eyebrows noticeably upward, enlarge eyes slightly relative to base, move body upward
+          // SURPRISE: Move eyebrows noticeably upward, enlarge eyes slightly relative to base
           const surpriseTl = gsap.timeline({
             onComplete: () => {
               if (onExpressionComplete) onExpressionComplete();
@@ -172,8 +212,8 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
           });
 
           surpriseTl
-            .set(mouthClosed, { opacity: 0 })
-            .set(mouthTalking, { opacity: 1 })
+            .set(mouthClosed, { display: 'none' })
+            .set(mouthTalking, { display: 'block' })
             .to(container, {
               y: -10,
               duration: 0.3,
@@ -197,7 +237,7 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
               duration: 0.25,
               ease: 'back.out(1.5)',
             }, '<')
-            .to({}, { duration: 1.0 }) // Hold briefly
+            .to({}, { duration: 1.0 })
             .to(container, {
               y: 0,
               duration: 0.4,
@@ -221,15 +261,15 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
               duration: 0.35,
               ease: 'power2.inOut',
             }, '<')
-            .set(mouthClosed, { opacity: 1 })
-            .set(mouthTalking, { opacity: 0 });
+            .set(mouthClosed, { display: 'block' })
+            .set(mouthTalking, { display: 'none' });
 
           actionTlRef.current = surpriseTl;
           break;
         }
 
         case 'laugh': {
-          // SLIGHT_LAUGH: Small face/body bounce, cheerful eye squint, eyebrows move slightly upward, show mouth_talking
+          // SLIGHT_LAUGH: Small face bounce, cheerful eye squint, eyebrows move slightly upward
           const laughTl = gsap.timeline({
             onComplete: () => {
               if (onExpressionComplete) onExpressionComplete();
@@ -237,8 +277,8 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
           });
 
           laughTl
-            .set(mouthClosed, { opacity: 0 })
-            .set(mouthTalking, { opacity: 1 })
+            .set(mouthClosed, { display: 'none' })
+            .set(mouthTalking, { display: 'block' })
             .to(eyes, {
               scaleY: 0.75,
               transformOrigin: '200px 140px',
@@ -282,8 +322,8 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
               duration: 0.25,
               ease: 'power2.out',
             }, '<')
-            .set(mouthClosed, { opacity: 1 })
-            .set(mouthTalking, { opacity: 0 });
+            .set(mouthClosed, { display: 'block' })
+            .set(mouthTalking, { display: 'none' });
 
           actionTlRef.current = laughTl;
           break;
@@ -291,9 +331,9 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
 
         case 'idle':
         default: {
-          // RETURN_TO_IDLE: Restore exact saved base transform values
-          gsap.to(mouthClosed, { opacity: 1, duration: 0.2 });
-          gsap.to(mouthTalking, { opacity: 0, duration: 0.2 });
+          // RETURN_TO_IDLE: Restore exact saved base transforms
+          gsap.to(mouthClosed, { display: 'block', duration: 0.1 });
+          gsap.to(mouthTalking, { display: 'none', duration: 0.1 });
           gsap.to(faceBody, {
             x: cfg.faceBody.x,
             y: cfg.faceBody.y,
@@ -335,8 +375,11 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
   }, [triggerBlink, config, onExpressionComplete]);
 
   useEffect(() => {
-    runAnimation();
-  }, [expression, isTalking, config, runAnimation]);
+    // Only run GSAP expression loop if external visibility override is NOT present (i.e. normal app mode)
+    if (!externalVisibility) {
+      runAnimation();
+    }
+  }, [expression, isTalking, config, externalVisibility, runAnimation]);
 
   useImperativeHandle(ref, () => ({
     setExpression: (expr: ExpressionState) => {
@@ -359,107 +402,120 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
   }));
 
   const cfg = config;
+  const zIndices = externalZIndices || DEFAULT_Z_INDICES;
+  const visibility = externalVisibility || DEFAULT_VISIBILITY;
 
   return (
     <div
       ref={containerRef}
-      className={`relative w-full max-w-[360px] aspect-square select-none overflow-hidden ${className}`}
+      className={`relative w-full max-w-[400px] aspect-square select-none overflow-hidden ${className}`}
       aria-label="Animated 2D Character"
     >
-      {/* Layer 1: face-body.svg (#face_body) */}
+      {/* Layer 1: Face & Body (face-body.svg) */}
       <div
-        className="absolute inset-0 w-full h-full pointer-events-none z-10 flex items-center justify-center"
+        ref={faceBodyRef}
+        id="face_body"
         style={{
-          transformOrigin: '200px 200px',
+          position: 'absolute',
+          inset: 0,
+          zIndex: zIndices.faceBody,
+          display: visibility.faceBody ? 'block' : 'none',
           transform: `translate(${cfg.faceBody.x}px, ${cfg.faceBody.y}px) scale(${cfg.faceBody.scale}) rotate(${cfg.faceBody.rotation}deg)`,
+          transformOrigin: '200px 200px',
         }}
+        className={selectedLayer === 'faceBody' ? 'ring-2 ring-indigo-400 ring-dashed rounded-xl' : ''}
       >
         <img
-          ref={faceBodyRef}
-          id="face_body"
           src="/character/face-body.svg"
           alt="Face Body Base"
           className="w-full h-full object-contain pointer-events-none"
         />
       </div>
 
-      {/* Layer 2: Eyes Wrapper & eyes.svg (#eyes) */}
+      {/* Layer 2: Eyes (eyes.svg) */}
       <div
         ref={eyesWrapperRef}
-        className="absolute inset-0 w-full h-full pointer-events-none z-20 flex items-center justify-center"
+        id="eyes"
         style={{
-          transformOrigin: '200px 140px',
+          position: 'absolute',
+          inset: 0,
+          zIndex: zIndices.eyes,
+          display: visibility.eyes ? 'block' : 'none',
           transform: `translate(${cfg.eyes.x}px, ${cfg.eyes.y}px) scale(${cfg.eyes.scale}) rotate(${cfg.eyes.rotation}deg)`,
+          transformOrigin: '200px 140px',
         }}
+        className={selectedLayer === 'eyes' ? 'ring-2 ring-indigo-400 ring-dashed rounded-xl' : ''}
       >
         <img
           ref={eyesRef}
-          id="eyes"
           src="/character/eyes.svg"
           alt="Eyes Group"
           className="w-full h-full object-contain pointer-events-none"
         />
       </div>
 
-      {/* Layer 3: Eyebrows Wrapper & eyebrows.svg (#eyebrows) */}
+      {/* Layer 3: Eyebrows (eyebrows.svg) */}
       <div
         ref={eyebrowsWrapperRef}
-        className="absolute inset-0 w-full h-full pointer-events-none z-25 flex items-center justify-center"
+        id="eyebrows"
         style={{
-          transformOrigin: '200px 118px',
+          position: 'absolute',
+          inset: 0,
+          zIndex: zIndices.eyebrows,
+          display: visibility.eyebrows ? 'block' : 'none',
           transform: `translate(${cfg.eyebrows.x}px, ${cfg.eyebrows.y}px) scale(${cfg.eyebrows.scale}) rotate(${cfg.eyebrows.rotation}deg)`,
+          transformOrigin: '200px 118px',
         }}
+        className={selectedLayer === 'eyebrows' ? 'ring-2 ring-indigo-400 ring-dashed rounded-xl' : ''}
       >
         <img
           ref={eyebrowsRef}
-          id="eyebrows"
           src="/character/eyebrows.svg"
           alt="Eyebrows Group"
           className="w-full h-full object-contain pointer-events-none"
         />
       </div>
 
-      {/* Layer 4 & 5: Mouth Wrapper, mouth-closed.svg & mouth-talking.svg */}
+      {/* Layer 4: Closed Mouth (mouth-closed.svg) */}
       <div
-        ref={mouthWrapperRef}
-        className="absolute inset-0 w-full h-full pointer-events-none z-30 flex items-center justify-center"
+        ref={mouthClosedRef}
+        id="mouth_closed"
         style={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: zIndices.mouthClosed,
+          display: visibility.mouthClosed ? 'block' : 'none',
+          transform: `translate(${cfg.mouthClosed.x}px, ${cfg.mouthClosed.y}px) scale(${cfg.mouthClosed.scale}) rotate(${cfg.mouthClosed.rotation}deg)`,
           transformOrigin: '200px 218px',
         }}
+        className={selectedLayer === 'mouthClosed' ? 'ring-2 ring-indigo-400 ring-dashed rounded-xl' : ''}
       >
-        {/* Closed Mouth */}
-        <div
-          className="absolute inset-0 w-full h-full flex items-center justify-center"
-          style={{
-            transformOrigin: '200px 218px',
-            transform: `translate(${cfg.mouthClosed.x}px, ${cfg.mouthClosed.y}px) scale(${cfg.mouthClosed.scale}) rotate(${cfg.mouthClosed.rotation}deg)`,
-          }}
-        >
-          <img
-            ref={mouthClosedRef}
-            id="mouth_closed"
-            src="/character/mouth-closed.svg"
-            alt="Mouth Closed"
-            className="w-full h-full object-contain pointer-events-none"
-          />
-        </div>
+        <img
+          src="/character/mouth-closed.svg"
+          alt="Mouth Closed"
+          className="w-full h-full object-contain pointer-events-none"
+        />
+      </div>
 
-        {/* Talking Mouth */}
-        <div
-          className="absolute inset-0 w-full h-full flex items-center justify-center"
-          style={{
-            transformOrigin: '200px 218px',
-            transform: `translate(${cfg.mouthTalking.x}px, ${cfg.mouthTalking.y}px) scale(${cfg.mouthTalking.scale}) rotate(${cfg.mouthTalking.rotation}deg)`,
-          }}
-        >
-          <img
-            ref={mouthTalkingRef}
-            id="mouth_talking"
-            src="/character/mouth-talking.svg"
-            alt="Mouth Talking"
-            className="w-full h-full object-contain pointer-events-none opacity-0"
-          />
-        </div>
+      {/* Layer 5: Talking Mouth (mouth-talking.svg) */}
+      <div
+        ref={mouthTalkingRef}
+        id="mouth_talking"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: zIndices.mouthTalking,
+          display: visibility.mouthTalking ? 'block' : 'none',
+          transform: `translate(${cfg.mouthTalking.x}px, ${cfg.mouthTalking.y}px) scale(${cfg.mouthTalking.scale}) rotate(${cfg.mouthTalking.rotation}deg)`,
+          transformOrigin: '200px 218px',
+        }}
+        className={selectedLayer === 'mouthTalking' ? 'ring-2 ring-indigo-400 ring-dashed rounded-xl' : ''}
+      >
+        <img
+          src="/character/mouth-talking.svg"
+          alt="Mouth Talking"
+          className="w-full h-full object-contain pointer-events-none"
+        />
       </div>
     </div>
   );

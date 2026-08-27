@@ -17,7 +17,7 @@ export async function transcribeAudioApi(audioBlob: Blob): Promise<string> {
   const data = await response.json();
 
   if (data.success === false) {
-    throw new Error(data.error || 'Deepgram transcription failed');
+    throw new Error(data.error || 'Local Whisper transcription failed');
   }
 
   return data.transcript || '';

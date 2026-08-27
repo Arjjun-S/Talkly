@@ -70,7 +70,9 @@ export function useTutorConversation() {
     setCurrentState('speaking');
     setAvatarState('speaking');
     try {
+      console.log('[VOICE-10] Starting TTS for initial greeting');
       await speak(greetingText);
+      console.log('[VOICE-11] TTS finished for initial greeting');
     } catch (e) {
       console.error('Initial greeting TTS failed:', e);
     } finally {
@@ -104,26 +106,26 @@ export function useTutorConversation() {
       // 1. Audio recording stops & blob created
       const audioBlob = await stopMic();
       if (!audioBlob || audioBlob.size === 0) {
-        console.warn('[VOICE] Recording produced empty or null audio blob. Stopping pipeline.');
+        console.warn('[VOICE-3] Recording produced empty audio blob. Stopping pipeline.');
         setCurrentState('idle');
         setAvatarState('idle');
         isProcessingRef.current = false;
         return;
       }
 
-      // 2. Send audio to Deepgram Speech-to-Text
+      // 2. Send audio to Local Whisper Speech-to-Text
       const userText = await transcribe(audioBlob);
 
-      // STRICT RULE: If Deepgram fails or returns empty transcript -> STOP! Do NOT call OpenRouter!
+      // STRICT RULE: If Whisper fails or returns empty transcript -> STOP! Do NOT call OpenRouter!
       if (!userText || !userText.trim()) {
-        console.warn('[VOICE] No valid final transcript returned from Deepgram. Stopping pipeline without calling OpenRouter.');
+        console.warn('[VOICE-7] Empty transcript returned from local Whisper. Stopping pipeline without calling OpenRouter.');
         setCurrentState('idle');
         setAvatarState('idle');
         isProcessingRef.current = false;
         return;
       }
 
-      console.log(`[VOICE-8] Final transcript received in pipeline: "${userText}"`);
+      console.log(`[VOICE-7] Transcript received: "${userText}"`);
 
       // 3. Append user message turn
       const userTurn: ConversationTurn = {
@@ -136,8 +138,11 @@ export function useTutorConversation() {
       const updatedHistory = [...conversation, userTurn];
       setConversation(updatedHistory);
 
-      // 4. Send transcript & history to OpenRouter LLM backend
+      // 4. Send raw transcript & history to OpenRouter LLM backend
+      console.log(`[VOICE-8] Sending transcript to OpenRouter`);
       const tutorResponse: TutorResponse = await generateTutorResponseApi(updatedHistory);
+      console.log(`[VOICE-9] OpenRouter response received`);
+
       const replyText = tutorResponse.reply;
 
       const tutorTurn: ConversationTurn = {
@@ -153,7 +158,9 @@ export function useTutorConversation() {
       // 5. Speak response via Browser Web Speech API and animate SVG Avatar
       setCurrentState('speaking');
       setAvatarState('speaking');
+      console.log(`[VOICE-10] Starting TTS`);
       await speak(replyText);
+      console.log(`[VOICE-11] TTS finished`);
     } catch (err: any) {
       console.error('[Voice Pipeline Error]:', err);
       setApiError(err?.message || "I'm having trouble connecting right now. Please try again.");

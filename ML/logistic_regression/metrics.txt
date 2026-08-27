@@ -1,0 +1,42 @@
+========================================
+CEFR CLASSIFICATION - LOGISTIC REGRESSION
+========================================
+
+Dataset:
+Alex123321/english_cefr_dataset
+
+Total Samples: 18995
+Training Samples: 15196
+Testing Samples: 3799
+
+----------------------------------------
+OVERALL METRICS
+----------------------------------------
+
+Accuracy: 32.27%
+Precision (Macro): 31.36%
+Recall (Macro): 23.70%
+F1-Score (Macro): 23.50%
+Macro F1: 23.50%
+
+----------------------------------------
+PER-CLASS METRICS
+----------------------------------------
+
+Class   Precision    Recall      F1-Score    Support   
+
+A1      31.58        2.78        5.11        216       
+A2      26.06        9.18        13.58       403       
+B1      25.30        13.45       17.56       632       
+B2      31.59        52.74       39.51       1075      
+C1      34.45        43.78       38.56       989       
+C2      39.20        20.25       26.70       484       
+
+----------------------------------------
+TRAINING INFORMATION
+----------------------------------------
+
+Model: Logistic Regression (Multinomial + TF-IDF Char N-Grams)
+Training time: 2.07 seconds
+Inference time: 0.0746 seconds
+Model size: 0.43 MB

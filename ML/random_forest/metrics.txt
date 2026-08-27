@@ -1,0 +1,42 @@
+========================================
+CEFR CLASSIFICATION - RANDOM FOREST
+========================================
+
+Dataset:
+Alex123321/english_cefr_dataset
+
+Total Samples: 18995
+Training Samples: 15196
+Testing Samples: 3799
+
+----------------------------------------
+OVERALL METRICS
+----------------------------------------
+
+Accuracy: 30.48%
+Precision (Macro): 26.35%
+Recall (Macro): 18.61%
+F1-Score (Macro): 13.33%
+Macro F1: 13.33%
+
+----------------------------------------
+PER-CLASS METRICS
+----------------------------------------
+
+Class   Precision    Recall      F1-Score    Support   
+
+A1      0.00         0.00        0.00        216       
+A2      28.57        0.50        0.98        403       
+B1      25.00        0.63        1.23        632       
+B2      29.08        81.77       42.90       1075      
+C1      36.14        26.49       30.57       989       
+C2      39.29        2.27        4.30        484       
+
+----------------------------------------
+TRAINING INFORMATION
+----------------------------------------
+
+Model: Random Forest Classifier (100 Trees + TF-IDF Char N-Grams)
+Training time: 5.67 seconds
+Inference time: 0.1674 seconds
+Model size: 11.72 MB

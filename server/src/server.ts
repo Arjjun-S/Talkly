@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
+import { WhisperService } from './services/whisper.service';
 
 // Load environment variables from root directory .env or local .env
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
@@ -30,14 +31,13 @@ app.use((_req, res) => {
 });
 
 app.listen(PORT, () => {
+  const whisperService = new WhisperService();
+
   console.log(`[Server] AI English Tutor Backend running on http://localhost:${PORT}`);
+  console.log('[CONFIG] Local Whisper tiny.en engine available:', whisperService.isAvailable());
   console.log(
-    '[CONFIG] Deepgram API key loaded:',
-    Boolean(process.env.DEEPGRAM_API_KEY && process.env.DEEPGRAM_API_KEY !== 'your_deepgram_api_key_here')
-  );
-  console.log(
-    '[CONFIG] OpenRouter API key loaded:',
+    '[CONFIG] OpenRouter API key configured:',
     Boolean(process.env.OPENROUTER_API_KEY && process.env.OPENROUTER_API_KEY !== 'your_openrouter_api_key_here')
   );
-  console.log('[CONFIG] OpenRouter model:', process.env.OPENROUTER_MODEL || 'anthropic/claude-3.5-haiku');
+  console.log('[CONFIG] OpenRouter model configured:', Boolean(process.env.OPENROUTER_MODEL), `(${process.env.OPENROUTER_MODEL || 'not set'})`);
 });

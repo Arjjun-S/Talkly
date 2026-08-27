@@ -16,14 +16,14 @@ export function useSpeechToText() {
     setIsTranscribing(true);
     setError(null);
     setInterimTranscript('Transcribing...');
-    console.log('[VOICE-4] Sending audio to Deepgram');
+    console.log('[VOICE-4] Sending audio to local Whisper STT');
 
     try {
       const transcript = await transcribeAudioApi(audioBlob);
       setInterimTranscript('');
 
       if (!transcript.trim()) {
-        console.warn('[VOICE-4] Deepgram returned empty transcript');
+        console.warn('[VOICE-7] Local Whisper returned empty transcript');
         setError("I didn't catch that. Try speaking again.");
         return null;
       }

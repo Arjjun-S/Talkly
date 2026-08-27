@@ -8,7 +8,7 @@ import {
   AssetLayerKey,
   TransformConfig,
 } from '../../utils/alignmentStorage';
-import { Character, CharacterRef, ExpressionState } from '../Character/Character';
+import { Character2D, CharacterRef, ExpressionState } from '../Character2D/Character2D';
 import {
   Save,
   Download,
@@ -30,12 +30,12 @@ import {
   ArrowUp,
 } from 'lucide-react';
 
-const LAYER_INFO: Array<{ key: AssetLayerKey; label: string; icon: string; src: string; defaultOrigin: string }> = [
-  { key: 'faceBody', label: 'Face & Body', icon: '🧑', src: '/character/face-body.svg', defaultOrigin: '200px 200px' },
-  { key: 'eyes', label: 'Eyes', icon: '👁️', src: '/character/eyes.svg', defaultOrigin: '200px 140px' },
-  { key: 'eyebrows', label: 'Eyebrows', icon: '🤨', src: '/character/eyebrows.svg', defaultOrigin: '200px 118px' },
-  { key: 'mouthClosed', label: 'Closed Mouth', icon: '👄', src: '/character/mouth-closed.svg', defaultOrigin: '200px 218px' },
-  { key: 'mouthTalking', label: 'Talking Mouth', icon: '🗣️', src: '/character/mouth-talking.svg', defaultOrigin: '200px 218px' },
+const LAYER_INFO: Array<{ key: AssetLayerKey; label: string; icon: string }> = [
+  { key: 'faceBody', label: 'Face & Body', icon: '🧑' },
+  { key: 'eyes', label: 'Eyes', icon: '👁️' },
+  { key: 'eyebrows', label: 'Eyebrows', icon: '🤨' },
+  { key: 'mouthClosed', label: 'Closed Mouth', icon: '👄' },
+  { key: 'mouthTalking', label: 'Talking Mouth', icon: '🗣️' },
 ];
 
 export const AlignPage: React.FC = () => {
@@ -199,7 +199,7 @@ export const AlignPage: React.FC = () => {
     const ok = await saveAlignmentConfig(config);
     if (ok) {
       characterRef.current?.reloadAlignment();
-      setSaveStatus('Alignment Configuration Saved Successfully!');
+      setSaveStatus('Character alignment saved');
     } else {
       setSaveStatus('Error saving alignment');
     }
@@ -492,7 +492,7 @@ export const AlignPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Center Column: Direct SVG Layer Stacking Canvas */}
+        {/* Center Column: Shared Canonical Character2D Preview Canvas */}
         <div className="lg:col-span-6 bg-slate-950 border border-slate-800 rounded-2xl flex flex-col items-center justify-between p-4 relative overflow-hidden shadow-inner">
           {/* Canvas Header Tag */}
           <div className="w-full flex items-center justify-between text-xs text-slate-400 border-b border-slate-900 pb-2">
@@ -527,50 +527,18 @@ export const AlignPage: React.FC = () => {
               </>
             )}
 
-            {/* Direct Native SVG Layer Stack Area */}
-            {!showAnimationPreview ? (
-              <div className="relative w-full h-full">
-                {LAYER_INFO.map((layer) => {
-                  const isVisible = visibility[layer.key];
-                  const cfg = config[layer.key];
-                  const zIndex = layerZIndices[layer.key];
-                  const isSelected = selectedLayer === layer.key;
-
-                  if (!isVisible) return null;
-
-                  return (
-                    <div
-                      key={layer.key}
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        zIndex: zIndex,
-                        transform: `translate(${cfg.x}px, ${cfg.y}px) scale(${cfg.scale}) rotate(${cfg.rotation}deg)`,
-                        transformOrigin: layer.defaultOrigin,
-                        transition: isDraggingRef.current ? 'none' : 'transform 0.05s ease-out',
-                      }}
-                      className={isSelected ? 'ring-2 ring-indigo-400 ring-dashed ring-offset-2 ring-offset-transparent rounded-lg' : ''}
-                    >
-                      <img
-                        src={layer.src}
-                        alt={layer.label}
-                        className="w-full h-full object-contain pointer-events-none"
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              /* GSAP Animation Testing View Stage */
-              <div className="relative w-full h-full flex items-center justify-center">
-                <Character
-                  ref={characterRef}
-                  expression={testExpression}
-                  isTalking={isTestTalking}
-                  alignmentConfig={config}
-                />
-              </div>
-            )}
+            {/* Single Canonical Character2D Component Renderer */}
+            <div className="relative w-full h-full flex items-center justify-center">
+              <Character2D
+                ref={characterRef}
+                expression={testExpression}
+                isTalking={isTestTalking}
+                alignmentConfig={config}
+                visibleLayers={showAnimationPreview ? undefined : visibility}
+                selectedLayer={selectedLayer}
+                layerZIndices={layerZIndices}
+              />
+            </div>
           </div>
 
           {/* Zoom & View Toggle Bar */}

@@ -1,0 +1,42 @@
+========================================
+CEFR CLASSIFICATION - SVM
+========================================
+
+Dataset:
+Alex123321/english_cefr_dataset
+
+Total Samples: 18995
+Training Samples: 15196
+Testing Samples: 3799
+
+----------------------------------------
+OVERALL METRICS
+----------------------------------------
+
+Accuracy: 32.27%
+Precision (Macro): 30.46%
+Recall (Macro): 27.32%
+F1-Score (Macro): 28.09%
+Macro F1: 28.09%
+
+----------------------------------------
+PER-CLASS METRICS
+----------------------------------------
+
+Class   Precision    Recall      F1-Score    Support   
+
+A1      31.07        14.81       20.06       216       
+A2      25.56        17.12       20.51       403       
+B1      24.75        19.78       21.99       632       
+B2      34.31        44.65       38.80       1075      
+C1      35.06        38.22       36.57       989       
+C2      31.98        29.34       30.60       484       
+
+----------------------------------------
+TRAINING INFORMATION
+----------------------------------------
+
+Model: Support Vector Machine (LinearSVC + TF-IDF Char N-Grams)
+Training time: 2.65 seconds
+Inference time: 0.1329 seconds
+Model size: 0.43 MB

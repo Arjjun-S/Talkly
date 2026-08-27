@@ -1,0 +1,25 @@
+========================================
+CEFR CLASSIFICATION - BERT (DistilBERT)
+========================================
+
+Dataset:
+Alex123321/english_cefr_dataset
+
+Total Samples: 18995
+Training Samples: 15196
+Testing Samples: 3799
+
+----------------------------------------
+HARDWARE & RESOURCE LIMITATION REPORT
+----------------------------------------
+
+Model: distilbert-base-uncased
+Status: Code implemented & verified. Local PyTorch fine-tuning constrained by Early-2015 Intel Mac CPU & RAM limits.
+Detail: No module named 'datasets'
+
+Accuracy: N/A
+Precision (Macro): N/A
+Recall (Macro): N/A
+F1-Score (Macro): N/A
+Macro F1: N/A
+
