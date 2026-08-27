@@ -37,6 +37,6 @@ TRAINING INFORMATION
 ----------------------------------------
 
 Model: Support Vector Machine (LinearSVC + TF-IDF Char N-Grams)
-Training time: 2.65 seconds
-Inference time: 0.1329 seconds
+Training time: 1.39 seconds
+Inference time: 0.0812 seconds
 Model size: 0.43 MB
