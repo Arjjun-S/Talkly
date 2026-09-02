@@ -10,7 +10,7 @@ The **AI English Tutor** provides an immersive, one-on-one video call experience
 
 ### Complete Voice Loop
 ```text
-[User Speaks Mic] ──► [Deepgram STT Backend] ──► [OpenRouter LLM Backend] ──► [Browser TTS] ──► [Animated SVG Avatar]
+[User Speaks Mic] ──► [Browser Web Speech API] ──► [Groq LLM → OpenRouter fallback] ──► [Browser TTS] ──► [Animated SVG Avatar]
 ```
 
 ---
@@ -32,13 +32,13 @@ The **AI English Tutor** provides an immersive, one-on-one video call experience
           │                           Backend API                           │
           │                       (Express TypeScript)                      │
           │                                │                                │
-          │                           Deepgram STT                          │
+          │                    Browser Web Speech API                      │
           │                                │                                │
           │                                ▼                                │
           │                         Final Transcript                        │
           │                                │                                │
           │                                ▼                                │
-          │                          OpenRouter LLM                         │
+          │      Groq LLM (GPT-OSS 120B) → OpenRouter fallback              │
           │                                │                                │
           │                                ▼                                │
           │                          Tutor Response                         │
@@ -57,10 +57,10 @@ The **AI English Tutor** provides an immersive, one-on-one video call experience
 
 - **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, Lucide React
 - **Avatar**: 2D Layered SVG, CSS Keyframes, Framer Motion
-- **Speech-to-Text (STT)**: Deepgram Nova-2 (Server-side API integration)
-- **Conversational Intelligence (LLM)**: OpenRouter API (`anthropic/claude-3.5-haiku` or configurable model)
+- **Speech-to-Text (STT)**: Native Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`)—no model, SDK, download, or audio upload
+- **Conversational Intelligence (LLM)**: Groq API (`openai/gpt-oss-120b` by default), with OpenRouter as an automatic fallback
 - **Text-to-Speech (TTS)**: Web Speech API (`window.speechSynthesis`, `SpeechSynthesisUtterance`) with provider abstraction for ElevenLabs in Phase 2
-- **Backend Server**: Node.js, Express, TypeScript, Multer, `@deepgram/sdk`
+- **Backend Server**: Node.js, Express, TypeScript
 
 ---
 
@@ -70,8 +70,8 @@ The **AI English Tutor** provides an immersive, one-on-one video call experience
 - **npm**: `v9.x` or higher
 - **Modern Browser**: Google Chrome, Brave, Safari, Edge, or Firefox (with Web Speech API and Microphone permissions enabled)
 - **API Keys**:
-  - [Deepgram API Key](https://console.deepgram.com/)
-  - [OpenRouter API Key](https://openrouter.ai/keys)
+  - [Groq API Key](https://console.groq.com/keys)
+  - [OpenRouter API Key](https://openrouter.ai/keys) (optional fallback)
 
 ---
 
@@ -106,13 +106,14 @@ cp .env.example .env
 Edit `.env` and fill in your API keys:
 
 ```env
-DEEPGRAM_API_KEY=your_actual_deepgram_api_key
+GROQ_API=your_actual_groq_api_key
+GROQ_MODEL=openai/gpt-oss-120b
 OPENROUTER_API_KEY=your_actual_openrouter_api_key
 OPENROUTER_MODEL=anthropic/claude-3.5-haiku
 PORT=5001
 ```
 
-> **Security Note**: `OPENROUTER_API_KEY` and `DEEPGRAM_API_KEY` are strictly kept on the Express backend server and are **never** exposed to the browser/client.
+> **Security Note**: `GROQ_API` and `OPENROUTER_API_KEY` are strictly kept on the Express backend server and are never exposed to the browser/client. `GROQ_API_KEY` is also accepted if you prefer the conventional environment-variable name.
 
 ---
 
@@ -165,14 +166,12 @@ Talkly/
 │   │   │       ├── StatusIndicator.tsx   # Live call status badge (Online, Speaking...)
 │   │   │       └── LoadingState.tsx      # Thinking state indicator
 │   │   ├── hooks/
-│   │   │   ├── useAudioRecorder.ts       # MediaRecorder & mic permission hook
-│   │   │   ├── useSpeechToText.ts        # Deepgram STT dispatch hook
+│   │   │   ├── useSpeechToText.ts        # Browser Web Speech recognition hook
 │   │   │   ├── useTutorConversation.ts   # Central conversation state machine
 │   │   │   ├── useBrowserTTS.ts          # Speech synthesis lifecycle hook
 │   │   │   └── useAvatarAnimation.ts     # Lip-sync & blinking loop controller
 │   │   ├── services/
 │   │   │   ├── api.ts                    # Backend API client
-│   │   │   ├── audio.ts                  # Audio format & permission helpers
 │   │   │   └── tts.ts                    # TTSProvider abstraction & BrowserTTSProvider
 │   │   ├── types/
 │   │   │   ├── conversation.ts           # Turn & response interfaces
@@ -192,14 +191,11 @@ Talkly/
 │   ├── src/
 │   │   ├── routes/
 │   │   │   ├── tutor.routes.ts           # /api/tutor/respond
-│   │   │   ├── speech.routes.ts          # /api/speech/transcribe
 │   │   │   └── health.routes.ts          # /api/health
 │   │   ├── controllers/
-│   │   │   ├── tutor.controller.ts
-│   │   │   └── speech.controller.ts
+│   │   │   └── tutor.controller.ts
 │   │   ├── services/
-│   │   │   ├── openrouter.service.ts     # OpenRouter LLM service with JSON parsing
-│   │   │   └── deepgram.service.ts       # Deepgram STT SDK integration
+│   │   │   └── openrouter.service.ts     # Groq-first LLM service with OpenRouter fallback
 │   │   ├── prompts/
 │   │   │   └── tutor.prompt.ts           # A2 level conversational tutor prompt
 │   │   ├── types/
