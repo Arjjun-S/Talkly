@@ -38,6 +38,18 @@ const DEFAULT_VISIBILITY: Record<AssetLayerKey, boolean> = {
   mouthTalking: false,
 };
 
+// Alignment values are authored in the 400 x 400 canvas used by the studio.
+// Keep that design-space coordinate system when this responsive renderer is
+// displayed at smaller sizes in the main app.
+const ALIGNMENT_CANVAS_SIZE = 400;
+
+const TRANSFORM_ORIGINS = {
+  faceBody: '50% 50%',
+  eyes: '50% 35%',
+  eyebrows: '50% 29.5%',
+  mouth: '50% 54.5%',
+} as const;
+
 export const Character = forwardRef<CharacterRef, CharacterProps>(({
   expression = 'idle',
   isTalking = false,
@@ -59,6 +71,29 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
 
   // Single Source of Truth Alignment Config
   const [config, setConfig] = useState<CharacterAlignmentConfig>(externalConfig || getAlignmentConfig());
+  const [alignmentScale, setAlignmentScale] = useState(1);
+
+  // Offsets and transform pivots must follow the rendered canvas size. The
+  // studio uses 400px while the app uses responsive 320px/340px containers.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const updateScale = () => {
+      const width = container.getBoundingClientRect().width;
+      if (width > 0) {
+        const next = width / ALIGNMENT_CANVAS_SIZE;
+        setAlignmentScale((current) => Math.abs(current - next) < 0.0001 ? current : next);
+      }
+    };
+
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  const toRenderedOffset = useCallback((value: number) => value * alignmentScale, [alignmentScale]);
 
   // Reload config when external prop changes or component updates
   useEffect(() => {
@@ -93,13 +128,13 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
     gsap.timeline()
       .to(eyesRef.current, {
         scaleY: 0.08,
-        transformOrigin: '200px 140px',
+        transformOrigin: TRANSFORM_ORIGINS.eyes,
         duration: 0.09,
         ease: 'power2.in',
       })
       .to(eyesRef.current, {
         scaleY: 1,
-        transformOrigin: '200px 140px',
+        transformOrigin: TRANSFORM_ORIGINS.eyes,
         duration: 0.11,
         ease: 'power2.out',
       });
@@ -152,6 +187,7 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
       const activeExpr = isCurrentlyTalking ? 'talk' : currentExprRef.current;
 
       const cfg = config;
+      const offset = toRenderedOffset;
 
       switch (activeExpr) {
         case 'blink': {
@@ -180,22 +216,22 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
           talkTlRef.current = talkTl;
 
           gsap.to(faceBody, {
-            x: cfg.faceBody.x,
-            y: cfg.faceBody.y,
+            x: offset(cfg.faceBody.x),
+            y: offset(cfg.faceBody.y),
             scale: cfg.faceBody.scale,
             rotation: cfg.faceBody.rotation,
             duration: 0.3,
           });
           gsap.to(eyesWrapper, {
-            x: cfg.eyes.x,
-            y: cfg.eyes.y,
+            x: offset(cfg.eyes.x),
+            y: offset(cfg.eyes.y),
             scale: cfg.eyes.scale,
             rotation: cfg.eyes.rotation,
             duration: 0.3,
           });
           gsap.to(eyebrowsWrapper, {
-            x: cfg.eyebrows.x,
-            y: cfg.eyebrows.y,
+            x: offset(cfg.eyebrows.x),
+            y: offset(cfg.eyebrows.y),
             scale: cfg.eyebrows.scale,
             rotation: cfg.eyebrows.rotation,
             duration: 0.3,
@@ -215,25 +251,25 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
             .set(mouthClosed, { display: 'none' })
             .set(mouthTalking, { display: 'block' })
             .to(container, {
-              y: -10,
+              y: offset(-10),
               duration: 0.3,
               ease: 'back.out(1.5)',
             })
             .to(eyesWrapper, {
               scale: cfg.eyes.scale * 1.18,
-              x: cfg.eyes.x,
-              y: cfg.eyes.y,
+              x: offset(cfg.eyes.x),
+              y: offset(cfg.eyes.y),
               rotation: cfg.eyes.rotation,
-              transformOrigin: '200px 140px',
+              transformOrigin: TRANSFORM_ORIGINS.eyes,
               duration: 0.25,
               ease: 'back.out(1.5)',
             }, '<')
             .to(eyebrowsWrapper, {
-              y: cfg.eyebrows.y - 10,
-              x: cfg.eyebrows.x,
+              y: offset(cfg.eyebrows.y - 10),
+              x: offset(cfg.eyebrows.x),
               scale: cfg.eyebrows.scale,
               rotation: cfg.eyebrows.rotation,
-              transformOrigin: '200px 118px',
+              transformOrigin: TRANSFORM_ORIGINS.eyebrows,
               duration: 0.25,
               ease: 'back.out(1.5)',
             }, '<')
@@ -245,19 +281,19 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
             })
             .to(eyesWrapper, {
               scale: cfg.eyes.scale,
-              x: cfg.eyes.x,
-              y: cfg.eyes.y,
+              x: offset(cfg.eyes.x),
+              y: offset(cfg.eyes.y),
               rotation: cfg.eyes.rotation,
-              transformOrigin: '200px 140px',
+              transformOrigin: TRANSFORM_ORIGINS.eyes,
               duration: 0.35,
               ease: 'power2.inOut',
             }, '<')
             .to(eyebrowsWrapper, {
-              y: cfg.eyebrows.y,
-              x: cfg.eyebrows.x,
+              y: offset(cfg.eyebrows.y),
+              x: offset(cfg.eyebrows.x),
               scale: cfg.eyebrows.scale,
               rotation: cfg.eyebrows.rotation,
-              transformOrigin: '200px 118px',
+              transformOrigin: TRANSFORM_ORIGINS.eyebrows,
               duration: 0.35,
               ease: 'power2.inOut',
             }, '<')
@@ -281,21 +317,21 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
             .set(mouthTalking, { display: 'block' })
             .to(eyes, {
               scaleY: 0.75,
-              transformOrigin: '200px 140px',
+              transformOrigin: TRANSFORM_ORIGINS.eyes,
               duration: 0.15,
               ease: 'power2.out',
             })
             .to(eyebrowsWrapper, {
-              y: cfg.eyebrows.y - 4,
-              x: cfg.eyebrows.x,
+              y: offset(cfg.eyebrows.y - 4),
+              x: offset(cfg.eyebrows.x),
               scale: cfg.eyebrows.scale,
               rotation: cfg.eyebrows.rotation,
-              transformOrigin: '200px 118px',
+              transformOrigin: TRANSFORM_ORIGINS.eyebrows,
               duration: 0.15,
               ease: 'power2.out',
             }, '<')
             .to(faceBody, {
-              y: cfg.faceBody.y - 5,
+              y: offset(cfg.faceBody.y - 5),
               duration: 0.08,
               repeat: 5,
               yoyo: true,
@@ -304,21 +340,21 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
             .to({}, { duration: 0.5 })
             .to(eyes, {
               scaleY: 1,
-              transformOrigin: '200px 140px',
+              transformOrigin: TRANSFORM_ORIGINS.eyes,
               duration: 0.25,
               ease: 'power2.out',
             })
             .to(eyebrowsWrapper, {
-              y: cfg.eyebrows.y,
-              x: cfg.eyebrows.x,
+              y: offset(cfg.eyebrows.y),
+              x: offset(cfg.eyebrows.x),
               scale: cfg.eyebrows.scale,
               rotation: cfg.eyebrows.rotation,
-              transformOrigin: '200px 118px',
+              transformOrigin: TRANSFORM_ORIGINS.eyebrows,
               duration: 0.25,
               ease: 'power2.out',
             }, '<')
             .to(faceBody, {
-              y: cfg.faceBody.y,
+              y: offset(cfg.faceBody.y),
               duration: 0.25,
               ease: 'power2.out',
             }, '<')
@@ -335,8 +371,8 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
           gsap.to(mouthClosed, { display: 'block', duration: 0.1 });
           gsap.to(mouthTalking, { display: 'none', duration: 0.1 });
           gsap.to(faceBody, {
-            x: cfg.faceBody.x,
-            y: cfg.faceBody.y,
+            x: offset(cfg.faceBody.x),
+            y: offset(cfg.faceBody.y),
             scale: cfg.faceBody.scale,
             rotation: cfg.faceBody.rotation,
             duration: 0.35,
@@ -344,25 +380,25 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
           });
           gsap.to(eyesWrapper, {
             scale: cfg.eyes.scale,
-            x: cfg.eyes.x,
-            y: cfg.eyes.y,
+            x: offset(cfg.eyes.x),
+            y: offset(cfg.eyes.y),
             rotation: cfg.eyes.rotation,
-            transformOrigin: '200px 140px',
+            transformOrigin: TRANSFORM_ORIGINS.eyes,
             duration: 0.35,
             ease: 'power2.out',
           });
           gsap.to(eyebrowsWrapper, {
             scale: cfg.eyebrows.scale,
-            x: cfg.eyebrows.x,
-            y: cfg.eyebrows.y,
+            x: offset(cfg.eyebrows.x),
+            y: offset(cfg.eyebrows.y),
             rotation: cfg.eyebrows.rotation,
-            transformOrigin: '200px 118px',
+            transformOrigin: TRANSFORM_ORIGINS.eyebrows,
             duration: 0.35,
             ease: 'power2.out',
           });
           gsap.to(eyes, {
             scaleY: 1,
-            transformOrigin: '200px 140px',
+            transformOrigin: TRANSFORM_ORIGINS.eyes,
             duration: 0.35,
             ease: 'power2.out',
           });
@@ -372,7 +408,7 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
     }, containerRef);
 
     return () => ctx.revert();
-  }, [triggerBlink, config, onExpressionComplete]);
+  }, [triggerBlink, config, onExpressionComplete, toRenderedOffset]);
 
   useEffect(() => {
     // Only run GSAP expression loop if external visibility override is NOT present (i.e. normal app mode)
@@ -420,8 +456,8 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
           inset: 0,
           zIndex: zIndices.faceBody,
           display: visibility.faceBody ? 'block' : 'none',
-          transform: `translate(${cfg.faceBody.x}px, ${cfg.faceBody.y}px) scale(${cfg.faceBody.scale}) rotate(${cfg.faceBody.rotation}deg)`,
-          transformOrigin: '200px 200px',
+          transform: `translate(${toRenderedOffset(cfg.faceBody.x)}px, ${toRenderedOffset(cfg.faceBody.y)}px) scale(${cfg.faceBody.scale}) rotate(${cfg.faceBody.rotation}deg)`,
+          transformOrigin: TRANSFORM_ORIGINS.faceBody,
         }}
         className={selectedLayer === 'faceBody' ? 'ring-2 ring-indigo-400 ring-dashed rounded-xl' : ''}
       >
@@ -441,8 +477,8 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
           inset: 0,
           zIndex: zIndices.eyes,
           display: visibility.eyes ? 'block' : 'none',
-          transform: `translate(${cfg.eyes.x}px, ${cfg.eyes.y}px) scale(${cfg.eyes.scale}) rotate(${cfg.eyes.rotation}deg)`,
-          transformOrigin: '200px 140px',
+          transform: `translate(${toRenderedOffset(cfg.eyes.x)}px, ${toRenderedOffset(cfg.eyes.y)}px) scale(${cfg.eyes.scale}) rotate(${cfg.eyes.rotation}deg)`,
+          transformOrigin: TRANSFORM_ORIGINS.eyes,
         }}
         className={selectedLayer === 'eyes' ? 'ring-2 ring-indigo-400 ring-dashed rounded-xl' : ''}
       >
@@ -463,8 +499,8 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
           inset: 0,
           zIndex: zIndices.eyebrows,
           display: visibility.eyebrows ? 'block' : 'none',
-          transform: `translate(${cfg.eyebrows.x}px, ${cfg.eyebrows.y}px) scale(${cfg.eyebrows.scale}) rotate(${cfg.eyebrows.rotation}deg)`,
-          transformOrigin: '200px 118px',
+          transform: `translate(${toRenderedOffset(cfg.eyebrows.x)}px, ${toRenderedOffset(cfg.eyebrows.y)}px) scale(${cfg.eyebrows.scale}) rotate(${cfg.eyebrows.rotation}deg)`,
+          transformOrigin: TRANSFORM_ORIGINS.eyebrows,
         }}
         className={selectedLayer === 'eyebrows' ? 'ring-2 ring-indigo-400 ring-dashed rounded-xl' : ''}
       >
@@ -485,8 +521,8 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
           inset: 0,
           zIndex: zIndices.mouthClosed,
           display: visibility.mouthClosed ? 'block' : 'none',
-          transform: `translate(${cfg.mouthClosed.x}px, ${cfg.mouthClosed.y}px) scale(${cfg.mouthClosed.scale}) rotate(${cfg.mouthClosed.rotation}deg)`,
-          transformOrigin: '200px 218px',
+          transform: `translate(${toRenderedOffset(cfg.mouthClosed.x)}px, ${toRenderedOffset(cfg.mouthClosed.y)}px) scale(${cfg.mouthClosed.scale}) rotate(${cfg.mouthClosed.rotation}deg)`,
+          transformOrigin: TRANSFORM_ORIGINS.mouth,
         }}
         className={selectedLayer === 'mouthClosed' ? 'ring-2 ring-indigo-400 ring-dashed rounded-xl' : ''}
       >
@@ -506,8 +542,8 @@ export const Character = forwardRef<CharacterRef, CharacterProps>(({
           inset: 0,
           zIndex: zIndices.mouthTalking,
           display: visibility.mouthTalking ? 'block' : 'none',
-          transform: `translate(${cfg.mouthTalking.x}px, ${cfg.mouthTalking.y}px) scale(${cfg.mouthTalking.scale}) rotate(${cfg.mouthTalking.rotation}deg)`,
-          transformOrigin: '200px 218px',
+          transform: `translate(${toRenderedOffset(cfg.mouthTalking.x)}px, ${toRenderedOffset(cfg.mouthTalking.y)}px) scale(${cfg.mouthTalking.scale}) rotate(${cfg.mouthTalking.rotation}deg)`,
+          transformOrigin: TRANSFORM_ORIGINS.mouth,
         }}
         className={selectedLayer === 'mouthTalking' ? 'ring-2 ring-indigo-400 ring-dashed rounded-xl' : ''}
       >

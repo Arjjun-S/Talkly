@@ -206,9 +206,13 @@ export const AlignPage: React.FC = () => {
     setTimeout(() => setSaveStatus(null), 3000);
   };
 
-  // Export JSON Configuration
+  // Export the exact live editor state and persist it for every Character
+  // renderer. Export should never require a separate Save click first.
   const handleExport = () => {
+    void saveAlignmentConfig(config);
     exportAlignmentConfig(config);
+    setSaveStatus('Alignment saved and exported');
+    setTimeout(() => setSaveStatus(null), 3000);
   };
 
   // Import JSON Configuration
