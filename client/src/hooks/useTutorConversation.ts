@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { ConversationTurn, ConversationState, AppPhase, TutorResponse } from '../types/conversation';
 import { AvatarState } from '../types/avatar';
 import { useBrowserTTS } from './useBrowserTTS';
-import { useAudioRecorder } from './useAudioRecorder';
 import { useSpeechToText } from './useSpeechToText';
 import { generateTutorResponseApi } from '../services/api';
 import { INITIAL_TUTOR_GREETING, INITIAL_TUTOR_QUESTION } from '../data/tutorConfig';
@@ -18,8 +17,15 @@ export function useTutorConversation() {
   const [apiError, setApiError] = useState<string | null>(null);
 
   const { speak, stop: stopTTS, isSpeaking: isTTSSpeaking } = useBrowserTTS();
-  const { isRecording, startRecording: startMic, stopRecording: stopMic, error: micError } = useAudioRecorder();
-  const { transcribe, isTranscribing, interimTranscript, error: sttError } = useSpeechToText();
+  const {
+    startListening,
+    stopListening,
+    cancelListening,
+    isListening,
+    isTranscribing,
+    interimTranscript,
+    error: sttError,
+  } = useSpeechToText();
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isProcessingRef = useRef<boolean>(false);
@@ -89,36 +95,28 @@ export function useTutorConversation() {
     }
     stopTTS(); // Stop any active speech
     setApiError(null);
-    setCurrentState('listening');
-    setAvatarState('listening');
-    await startMic();
-  }, [currentState, startMic, stopTTS]);
+    const started = await startListening();
+    if (started) {
+      setCurrentState('listening');
+      setAvatarState('listening');
+    }
+  }, [currentState, startListening, stopTTS]);
 
-  // Stop recording user mic speech and process STT -> LLM -> TTS loop
+  // Stop browser speech recognition and process its transcript -> LLM -> TTS loop
   const handleStopRecording = useCallback(async () => {
-    if (!isRecording || isProcessingRef.current) return;
+    if (!isListening || isProcessingRef.current) return;
 
     isProcessingRef.current = true;
     setCurrentState('thinking');
     setAvatarState('thinking');
 
     try {
-      // 1. Audio recording stops & blob created
-      const audioBlob = await stopMic();
-      if (!audioBlob || audioBlob.size === 0) {
-        console.warn('[VOICE-3] Recording produced empty audio blob. Stopping pipeline.');
-        setCurrentState('idle');
-        setAvatarState('idle');
-        isProcessingRef.current = false;
-        return;
-      }
+      // 1. Receive the final transcript from the browser's native Web Speech API.
+      const userText = await stopListening();
 
-      // 2. Send audio to Local Whisper Speech-to-Text
-      const userText = await transcribe(audioBlob);
-
-      // STRICT RULE: If Whisper fails or returns empty transcript -> STOP! Do NOT call OpenRouter!
+      // If recognition fails or returns no text, stop without calling the LLM.
       if (!userText || !userText.trim()) {
-        console.warn('[VOICE-7] Empty transcript returned from local Whisper. Stopping pipeline without calling OpenRouter.');
+        console.warn('[VOICE-7] Empty transcript returned from browser speech recognition. Stopping pipeline without calling the LLM.');
         setCurrentState('idle');
         setAvatarState('idle');
         isProcessingRef.current = false;
@@ -138,10 +136,10 @@ export function useTutorConversation() {
       const updatedHistory = [...conversation, userTurn];
       setConversation(updatedHistory);
 
-      // 4. Send raw transcript & history to OpenRouter LLM backend
-      console.log(`[VOICE-8] Sending transcript to OpenRouter`);
+      // 2. Send the recognized transcript and history to the LLM backend.
+      console.log('[VOICE-8] Sending transcript to LLM');
       const tutorResponse: TutorResponse = await generateTutorResponseApi(updatedHistory);
-      console.log(`[VOICE-9] OpenRouter response received`);
+      console.log('[VOICE-9] LLM response received');
 
       const replyText = tutorResponse.reply;
 
@@ -155,7 +153,7 @@ export function useTutorConversation() {
       setConversation((prev) => [...prev, tutorTurn]);
       setActivePrompt(replyText);
 
-      // 5. Speak response via Browser Web Speech API and animate SVG Avatar
+      // 3. Speak the response via Browser Web Speech API and animate the SVG avatar.
       setCurrentState('speaking');
       setAvatarState('speaking');
       console.log(`[VOICE-10] Starting TTS`);
@@ -169,23 +167,23 @@ export function useTutorConversation() {
       setCurrentState('idle');
       isProcessingRef.current = false;
     }
-  }, [isRecording, stopMic, transcribe, conversation, speak]);
+  }, [isListening, stopListening, conversation, speak]);
 
   // End conversation session and switch to review view
   const endConversation = useCallback(() => {
     stopTTS();
-    stopMic();
+    cancelListening();
     if (timerRef.current) clearInterval(timerRef.current);
     setCurrentState('review');
     setAvatarState('idle');
     setAppPhase('review');
     isProcessingRef.current = false;
-  }, [stopTTS, stopMic]);
+  }, [stopTTS, cancelListening]);
 
   // Reset conversation to try again
   const resetConversation = useCallback(() => {
     stopTTS();
-    stopMic();
+    cancelListening();
     setConversation([]);
     setCurrentState('idle');
     setAvatarState('idle');
@@ -194,7 +192,7 @@ export function useTutorConversation() {
     setHasStarted(false);
     setApiError(null);
     isProcessingRef.current = false;
-  }, [stopTTS, stopMic]);
+  }, [stopTTS, cancelListening]);
 
   return {
     conversation,
@@ -204,10 +202,9 @@ export function useTutorConversation() {
     activePrompt,
     sessionDuration,
     hasStarted,
-    isRecording,
+    isRecording: isListening,
     isTranscribing,
     interimTranscript,
-    micError,
     sttError,
     apiError,
     startConversation,

@@ -33,7 +33,6 @@ export const App: React.FC = () => {
     hasStarted,
     isRecording,
     interimTranscript,
-    micError,
     sttError,
     apiError,
     startConversation,
@@ -94,7 +93,7 @@ export const App: React.FC = () => {
     );
   }
 
-  const activeError = micError || sttError || apiError;
+  const activeError = sttError || apiError;
 
   return (
     <div className="min-h-screen bg-[#f8f9fc] text-slate-900 flex flex-col justify-between selection:bg-indigo-100">
