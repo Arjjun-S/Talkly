@@ -1,0 +1,476 @@
+[
+  {
+    "dataset_name": "cambridge_exams_en",
+    "repository": "UniversalCEFR/cambridge_exams_en",
+    "splits": {
+      "train": 331
+    },
+    "record_count": 331,
+    "column_count": 8,
+    "columns": [
+      "title",
+      "lang",
+      "source_name",
+      "format",
+      "category",
+      "cefr_level",
+      "license",
+      "text"
+    ],
+    "dtypes": {
+      "title": "object",
+      "lang": "object",
+      "source_name": "object",
+      "format": "object",
+      "category": "object",
+      "cefr_level": "object",
+      "license": "object",
+      "text": "object"
+    },
+    "null_counts": {
+      "title": 0,
+      "lang": 0,
+      "source_name": 0,
+      "format": 0,
+      "category": 0,
+      "cefr_level": 0,
+      "license": 0,
+      "text": 0
+    },
+    "unique_counts": {
+      "title": 71,
+      "lang": 1,
+      "source_name": 1,
+      "format": 1,
+      "category": 1,
+      "cefr_level": 5,
+      "license": 1,
+      "text": 330
+    },
+    "cefr_levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "class_counts": {
+      "B2": 71,
+      "C2": 69,
+      "C1": 67,
+      "A2": 64,
+      "B1": 60
+    },
+    "examples": [
+      {
+        "title": "1.txt",
+        "lang": "en",
+        "source_name": "cambridge-exams",
+        "format": "document-level",
+        "category": "reference",
+        "cefr_level": "A2",
+        "license": "CC BY-NC-SA 4.0",
+        "text": "New books this month\n\nThe Long Night\nThis is David Reilly's first book. David became a writer after teaching English for several years.\nMaha is a nurse in northern Australia, where she works in a small hospital. One day a baby is so ill that Maha has to drive all night to get her to the nearest big city. They have a lot of problems getting there and ...\n\nHard Work\nThis exciting story is Joanna Jones's twentieth.\nHard Work is about Sombat, who works with his father, a carpenter, in Thailand. They work long, hard hours making tables and chairs, but they do not have any money. Then one day a man dressed all in black buys the most beautiful table in the shop ...\n\nHospital or Cinema?\nMarcie Jacome, who studies English in London, wrote this story earlier this year.\nTina is a young Brazilian woman whose dream is to become a doctor. She goes to London to study English and medicine but one day she meets a man who asks her to go to the USA with him to become a film star ... What will Tina do?"
+      },
+      {
+        "title": "10.txt",
+        "lang": "en",
+        "source_name": "cambridge-exams",
+        "format": "document-level",
+        "category": "reference",
+        "cefr_level": "A2",
+        "license": "CC BY-NC-SA 4.0",
+        "text": "BURGLARS LOVE THE AFTERNOON\n\nMost house burglaries happen between 2 p.m. and 6 p.m.,say the police.\nInspector Ian Saunders told our newspaper that the number of house burglaries has gone up by more than 30% compared with last year. He also said that 67% of burglaries happen when people have gone out and forgotten to dose a door or a window.\nHe went on to report that night-time burglaries are unusual because families are usually at home at that time. But he said that winter afternoons are the best time for burglars because it is dark and they can't be seen easily. Also many houses are empty at that time, because people are often still at work.\nInspector Saunders said that it is a good idea to leave lights on in living rooms and bedrooms when you go on holiday. This will help to keep burglars away. He also asked neighbours to watch the other houses in the street when people are not at home. They should call the police if they see anything strange. 'We will also tell you how to make your house safe,' Inspector Saunders said. 'This kind of help costs nothing.'"
+      },
+      {
+        "title": "11.txt",
+        "lang": "en",
+        "source_name": "cambridge-exams",
+        "format": "document-level",
+        "category": "reference",
+        "cefr_level": "A2",
+        "license": "CC BY-NC-SA 4.0",
+        "text": "Madame Tussaud's\n\nOne very famous place for tourists in London is Madame Tussaud's museum. Here people can see figures of famous people made of wax.\nMadame Tussaud was born in France in 1761. Her uncle, a doctor, made wax figures of people. He opened a museum of these figures in Paris. Marie helped him in his work.\nIn 1789,during the French Revolution, Marie was sent to prison. Here she had to copy the heads of famous people when they were dead, including Queen Marie Antoinette's.\nIn 1795,Marie married Francois Tussaud and in 1802 she came to London with her wax figures. Here she opened a museum and her figures can still be seen today."
+      }
+    ],
+    "text_column_candidates": [
+      "text"
+    ],
+    "label_column_candidates": [
+      "cefr_level"
+    ],
+    "reference_column_candidates": [
+      "title",
+      "source_name"
+    ],
+    "license_column_candidates": [
+      "license"
+    ],
+    "text_column": "text",
+    "label_column": "cefr_level",
+    "reference_column": "source_name",
+    "license_column": "license",
+    "licenses": [
+      "CC BY-NC-SA 4.0"
+    ]
+  },
+  {
+    "dataset_name": "elg_cefr_en",
+    "repository": "UniversalCEFR/elg_cefr_en",
+    "splits": {
+      "train": 712
+    },
+    "record_count": 712,
+    "column_count": 8,
+    "columns": [
+      "title",
+      "lang",
+      "source_name",
+      "format",
+      "category",
+      "cefr_level",
+      "license",
+      "text"
+    ],
+    "dtypes": {
+      "title": "object",
+      "lang": "object",
+      "source_name": "object",
+      "format": "object",
+      "category": "object",
+      "cefr_level": "object",
+      "license": "object",
+      "text": "object"
+    },
+    "null_counts": {
+      "title": 0,
+      "lang": 0,
+      "source_name": 0,
+      "format": 0,
+      "category": 0,
+      "cefr_level": 0,
+      "license": 0,
+      "text": 0
+    },
+    "unique_counts": {
+      "title": 712,
+      "lang": 1,
+      "source_name": 1,
+      "format": 1,
+      "category": 1,
+      "cefr_level": 10,
+      "license": 1,
+      "text": 711
+    },
+    "cefr_levels": [
+      "A1",
+      "A1+",
+      "A2",
+      "A2+",
+      "B1",
+      "B1+",
+      "B2",
+      "B2+",
+      "C1",
+      "C2"
+    ],
+    "class_counts": {
+      "B1": 158,
+      "B2": 140,
+      "A2": 110,
+      "C1": 97,
+      "C2": 69,
+      "B1+": 48,
+      "B2+": 34,
+      "A2+": 31,
+      "A1": 24,
+      "A1+": 1
+    },
+    "examples": [
+      {
+        "title": "041a47a8-b9fc-44aa-805f-30b1f324774a.txt",
+        "lang": "en",
+        "source_name": "elg-cefr-en",
+        "format": "document-level",
+        "category": "reference",
+        "cefr_level": "A1",
+        "license": "CC BY-NC-SA 4.0",
+        "text": "But Dico was happy in Bauru with his new friends. They played their first game of soccer in  Rua Rubens Arruda, a street near Dico's house. Their \"football\" was an old newspaper. Little Dico played a lot of soccer. Celeste wasn't happy about this. \"There's no money in the  game,\" she said. Dico smiled. His mother was right. He loved soccer, but he didn't want to be a soccer player. He wanted to work at the airport. He often went there and looked at the airplanes. But Dico's first job wasn't in a soccer stadium or an airport. It was at Bauru  tation, in 1948. He cleaned shoes. In that year, things were difficult for the family. But then,  Dondinho started work in a doctor's office. He cleaned the building and answered the telephone. In the afternoons, Dico often visited his father. \"In ten years, you're going to be a young man,\" Dondinho said one day. \"What do you want to do?\" \"I want to work with airplanes,\" Dico said. \"OK. But school is important for that,\" said his father. Later that year, Dico started school. He wasn't a good student. He only stayed in school because he\nwanted a job at the airport. But one day, an airplane came down near the school. Dico and his friends went to the doctor's office and looked in one of the windows. The man from the airplane was dead. Dico never talked about a job with airplanes again.\n"
+      },
+      {
+        "title": "1be2c10c-21e7-4b75-8403-8c0fadf39680.txt",
+        "lang": "en",
+        "source_name": "elg-cefr-en",
+        "format": "document-level",
+        "category": "reference",
+        "cefr_level": "A1",
+        "license": "CC BY-NC-SA 4.0",
+        "text": "Hedwig: You're going to have problems with Gessler now.\nTell: Why? I talked to him. I didn't hit him.\nHedwig: But he's going to remember you. He's going to make problems for us. Wait and see.\nTell: I'm a man of peace. I'm going to stay away from Governor Gessler now.\nHedwig: Please do that. Where are Walther and Wilhelm?\nTell: They're in the garden. They're playing a game. Look at them. They're little soldiers.\nHedwig: William, this isn't good. My sons aren't going to be soldiers. I want peace in my country and in my family.\nTell: I understand, Hedwig. Our sons are going to be hunters, but one day our country is going to want soldiers too. At that time, every man, woman and child must fight for Switzerland.\nHedwig: William, can't you go to the Emperor? Can't you and your friends talk to him about peace?\nTell: Yes, we're going to try, but then ...\n[Walther and Wilhelm run into the house.]\nWalther: Father, are we going to Altdorf now?\nTell: Yes, my son. Have you got your crossbow?\nHedwig: Why is he taking his crossbow?\nTell: I'm a hunter. I want to teach my son about the mountains and about hunting. He's a good student.\nHedwig: But the mountains are dangerous for a young boy.\nTell: We're mountain people. This country isn't dangerous for us. I'm going to watch Walther, and teach him.\nHedwig: And why are you going to Altdorf?\nTell: We're going to visit your father. I want to talk to him.\nHedwig: My father and his friends want to start a fight.\nPlease don't go, William! You're a man of peace.\nTell: I must go. I must help Switzerland too.\n"
+      },
+      {
+        "title": "1c744cdf-f028-46f0-8ad2-ee09b0abf60a.txt",
+        "lang": "en",
+        "source_name": "elg-cefr-en",
+        "format": "document-level",
+        "category": "reference",
+        "cefr_level": "A1",
+        "license": "CC BY-NC-SA 4.0",
+        "text": " Tom and Huck watched. Then they went away quickly because they were afraid. They went to Tom's yard. Huck said, \"We can't talk about this. Injun Joe can find us and kill us, too.\"\n\"That's right,\" Tom said. \"We can't talk about it.\" Tom went in his bedroom window. He went to bed, but he didn't sleep well. Tom and Huck didn't talk to their friends or Aunt Polly about that night because they were afraid of Injun Joe. Later, some men went to Muff Potter and said, \"You're a bad man. \nYou killed the doctor.\" Becky was sick and didn't go to school for many days. Tom was very sad. One morning, he said to Aunt Polly, \"I'm very sick, and I want to stay home from school.\" Aunt Polly said, \"Here's some medicine. Take this and you can get well quickly.\" But Tom didn't like the medicine. Peter, the cat, came into the room and looked at Tom. \"Peter!\" Tom said. \"Have some medicine!\" \nPeter had some medicine. He didn't like it! He went quickly out the open window and into the yard. Aunt Polly watched Peter. \"Why did you do that, Tom?\" she asked angrily. \"You're a very bad boy! Go to school now.\" Tom arrived at school early and he waited for Becky at the school fence. She arrived early, too, but she didn't look at Tom. She went into school. Tom walked away.\nHe didn't want to go to school now. He was very sad. \n"
+      }
+    ],
+    "text_column_candidates": [
+      "text"
+    ],
+    "label_column_candidates": [
+      "cefr_level"
+    ],
+    "reference_column_candidates": [
+      "title",
+      "source_name"
+    ],
+    "license_column_candidates": [
+      "license"
+    ],
+    "text_column": "text",
+    "label_column": "cefr_level",
+    "reference_column": "source_name",
+    "license_column": "license",
+    "licenses": [
+      "CC BY-NC-SA 4.0"
+    ]
+  },
+  {
+    "dataset_name": "readme_en",
+    "repository": "UniversalCEFR/readme_en",
+    "splits": {
+      "train": 2822
+    },
+    "record_count": 2822,
+    "column_count": 8,
+    "columns": [
+      "title",
+      "lang",
+      "source_name",
+      "format",
+      "category",
+      "cefr_level",
+      "license",
+      "text"
+    ],
+    "dtypes": {
+      "title": "object",
+      "lang": "object",
+      "source_name": "object",
+      "format": "object",
+      "category": "object",
+      "cefr_level": "object",
+      "license": "object",
+      "text": "object"
+    },
+    "null_counts": {
+      "title": 0,
+      "lang": 0,
+      "source_name": 0,
+      "format": 0,
+      "category": 0,
+      "cefr_level": 0,
+      "license": 0,
+      "text": 0
+    },
+    "unique_counts": {
+      "title": 1,
+      "lang": 1,
+      "source_name": 1,
+      "format": 1,
+      "category": 1,
+      "cefr_level": 6,
+      "license": 1,
+      "text": 2820
+    },
+    "cefr_levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "class_counts": {
+      "B2": 896,
+      "A2": 673,
+      "B1": 623,
+      "C1": 377,
+      "A1": 182,
+      "C2": 71
+    },
+    "examples": [
+      {
+        "title": "na",
+        "lang": "en",
+        "source_name": "readme",
+        "format": "sentence-level",
+        "category": "reference",
+        "cefr_level": "C1",
+        "license": "CC BY SA NC 4.0",
+        "text": "The price elasticity of demand depends on the availability of substitutes."
+      },
+      {
+        "title": "na",
+        "lang": "en",
+        "source_name": "readme",
+        "format": "sentence-level",
+        "category": "reference",
+        "cefr_level": "C1",
+        "license": "CC BY SA NC 4.0",
+        "text": "To  find the derivative needed to calculate the price elasticities, the procedure above first  took the derivative of the inverse function, then inverted it to achieve dQ/dP."
+      },
+      {
+        "title": "na",
+        "lang": "en",
+        "source_name": "readme",
+        "format": "sentence-level",
+        "category": "reference",
+        "cefr_level": "B2",
+        "license": "CC BY SA NC 4.0",
+        "text": "A cartel is a group of firms that have an explicit agreement to reduce output in order to  increase the price."
+      }
+    ],
+    "text_column_candidates": [
+      "text"
+    ],
+    "label_column_candidates": [
+      "cefr_level"
+    ],
+    "reference_column_candidates": [
+      "title",
+      "source_name"
+    ],
+    "license_column_candidates": [
+      "license"
+    ],
+    "text_column": "text",
+    "label_column": "cefr_level",
+    "reference_column": "source_name",
+    "license_column": "license",
+    "licenses": [
+      "CC BY SA NC 4.0"
+    ]
+  },
+  {
+    "dataset_name": "cefr_sp_en",
+    "repository": "UniversalCEFR/cefr_sp_en",
+    "splits": {
+      "train": 10004
+    },
+    "record_count": 10004,
+    "column_count": 8,
+    "columns": [
+      "title",
+      "lang",
+      "source_name",
+      "format",
+      "category",
+      "cefr_level",
+      "license",
+      "text"
+    ],
+    "dtypes": {
+      "title": "object",
+      "lang": "object",
+      "source_name": "object",
+      "format": "object",
+      "category": "object",
+      "cefr_level": "object",
+      "license": "object",
+      "text": "object"
+    },
+    "null_counts": {
+      "title": 0,
+      "lang": 0,
+      "source_name": 0,
+      "format": 0,
+      "category": 0,
+      "cefr_level": 0,
+      "license": 0,
+      "text": 0
+    },
+    "unique_counts": {
+      "title": 1,
+      "lang": 1,
+      "source_name": 1,
+      "format": 1,
+      "category": 1,
+      "cefr_level": 6,
+      "license": 1,
+      "text": 10003
+    },
+    "cefr_levels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
+    "class_counts": {
+      "B2": 3330,
+      "B1": 3305,
+      "C1": 1744,
+      "A2": 1271,
+      "C2": 230,
+      "A1": 124
+    },
+    "examples": [
+      {
+        "title": "na",
+        "lang": "en",
+        "source_name": "cefr-sp",
+        "format": "sentence-level",
+        "category": "reference",
+        "cefr_level": "A1",
+        "license": "CC BY-NC-SA 4.0",
+        "text": "Is that your bike ?"
+      },
+      {
+        "title": "na",
+        "lang": "en",
+        "source_name": "cefr-sp",
+        "format": "sentence-level",
+        "category": "reference",
+        "cefr_level": "A1",
+        "license": "CC BY-NC-SA 4.0",
+        "text": "She had a beautiful necklace around her neck ."
+      },
+      {
+        "title": "na",
+        "lang": "en",
+        "source_name": "cefr-sp",
+        "format": "sentence-level",
+        "category": "reference",
+        "cefr_level": "A1",
+        "license": "CC BY-NC-SA 4.0",
+        "text": "I forgot to bring my umbrella ."
+      }
+    ],
+    "text_column_candidates": [
+      "text"
+    ],
+    "label_column_candidates": [
+      "cefr_level"
+    ],
+    "reference_column_candidates": [
+      "title",
+      "source_name"
+    ],
+    "license_column_candidates": [
+      "license"
+    ],
+    "text_column": "text",
+    "label_column": "cefr_level",
+    "reference_column": "source_name",
+    "license_column": "license",
+    "licenses": [
+      "CC BY-NC-SA 4.0"
+    ]
+  }
+]

@@ -1,0 +1,50 @@
+{
+  "cambridge_exams_en": {
+    "total_records": 331,
+    "null_text": 0,
+    "empty_text": 0,
+    "null_cefr": 0,
+    "invalid_cefr": 0,
+    "duplicates_before_cleaning": 6,
+    "duplicates_removed": 6,
+    "valid_records": 325,
+    "status": "SAFE TO MERGE",
+    "reason": "Contains usable English text and standard CEFR labels; exact text + label duplicates removed within this source."
+  },
+  "elg_cefr_en": {
+    "total_records": 712,
+    "null_text": 0,
+    "empty_text": 0,
+    "null_cefr": 0,
+    "invalid_cefr": 114,
+    "duplicates_before_cleaning": 6,
+    "duplicates_removed": 6,
+    "valid_records": 592,
+    "status": "SAFE TO MERGE",
+    "reason": "Contains usable English text and standard CEFR labels. Excluded 114 records with non-standard labels (A1+, A2+, B1+, B2+) because no arbitrary CEFR conversion was applied; exact text + label duplicates removed within this source."
+  },
+  "readme_en": {
+    "total_records": 2822,
+    "null_text": 0,
+    "empty_text": 0,
+    "null_cefr": 0,
+    "invalid_cefr": 0,
+    "duplicates_before_cleaning": 1,
+    "duplicates_removed": 1,
+    "valid_records": 2821,
+    "status": "SAFE TO MERGE",
+    "reason": "Contains usable English text and standard CEFR labels; exact text + label duplicates removed within this source."
+  },
+  "cefr_sp_en": {
+    "total_records": 10004,
+    "null_text": 0,
+    "empty_text": 0,
+    "null_cefr": 0,
+    "invalid_cefr": 0,
+    "duplicates_before_cleaning": 1,
+    "duplicates_removed": 1,
+    "valid_records": 10003,
+    "status": "SAFE TO MERGE",
+    "reason": "Contains usable English text and standard CEFR labels; exact text + label duplicates removed within this source."
+  }
+}
