@@ -12,6 +12,9 @@ import { StatusIndicator } from './components/UI/StatusIndicator';
 import { LoadingState } from './components/UI/LoadingState';
 import { Video, AlertCircle, Sparkles, Smile, Sliders } from 'lucide-react';
 
+import { DashboardPage } from './pages/Dashboard/DashboardPage';
+import { LevelAssessmentPage } from './pages/Level/LevelAssessmentPage';
+
 export const App: React.FC = () => {
   const [currentPath, setCurrentPath] = useState<string>(
     typeof window !== 'undefined' ? window.location.pathname : '/'
@@ -22,6 +25,11 @@ export const App: React.FC = () => {
   const characterRef = useRef<CharacterRef>(null);
   const [expression, setExpression] = useState<ExpressionState>('idle');
   const [isTalking, setIsTalking] = useState<boolean>(false);
+
+  const navigate = (path: string) => {
+    window.history.pushState({}, '', path);
+    setCurrentPath(path);
+  };
 
   const {
     conversation,
@@ -42,7 +50,7 @@ export const App: React.FC = () => {
     resetConversation,
   } = useTutorConversation();
 
-  // Listen to browser back/forward history for /align route
+  // Listen to browser back/forward history for routing
   useEffect(() => {
     const handlePopState = () => {
       setCurrentPath(window.location.pathname);
@@ -51,12 +59,15 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Auto-start initial call greeting when switching to call mode
-  useEffect(() => {
-    if (activeTab === 'tutor-call' && !hasStarted && currentPath !== '/align') {
-      startConversation();
-    }
-  }, [activeTab, hasStarted, currentPath, startConversation]);
+  // Route check for Level 1 Assessment Screen
+  if (currentPath.startsWith('/dashboard/level/1')) {
+    return <LevelAssessmentPage onNavigate={navigate} />;
+  }
+
+  // Route check for Dashboard Level Map (/dashboard and root /)
+  if (currentPath === '/dashboard' || currentPath === '/') {
+    return <DashboardPage onNavigate={navigate} />;
+  }
 
   // Route check for /align
   if (currentPath === '/align') {

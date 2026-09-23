@@ -17,6 +17,10 @@ __pycache__/
 .env.test.local
 .env.production.local
 
+# SQLite Database
+*.db
+*.db-journal
+
 # Build output
 dist/
 client/dist/

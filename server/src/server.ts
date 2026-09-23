@@ -9,6 +9,7 @@ dotenv.config();
 
 import healthRoutes from './routes/health.routes';
 import tutorRoutes from './routes/tutor.routes';
+import assessmentRoutes from './routes/assessment.routes';
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -21,6 +22,7 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 // API Routes
 app.use('/api/health', healthRoutes);
 app.use('/api/tutor', tutorRoutes);
+app.use('/api/assessment', assessmentRoutes);
 
 // Catch-all 404 handler
 app.use((_req, res) => {

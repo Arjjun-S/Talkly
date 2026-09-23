@@ -1,0 +1,65 @@
+// Prisma schema for Talkly assessment and learning data storage
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model AssessmentSession {
+  id              String                    @id @default(cuid())
+  user_id         String?
+  started_at      DateTime                  @default(now())
+  completed_at    DateTime?
+  total_questions Int                       @default(10)
+  cefr_level      String?
+  status          String                    @default("started") // "started", "completed", "failed"
+  messages        AssessmentMessage[]
+  classification  AssessmentClassification?
+
+  @@index([status])
+  @@index([started_at])
+}
+
+model AssessmentMessage {
+  id                String               @id @default(cuid())
+  session_id        String
+  session           AssessmentSession    @relation(fields: [session_id], references: [id], onDelete: Cascade)
+  question_number   Int
+  speaker           String               // "ai" or "user"
+  message           String
+  timestamp         DateTime             @default(now())
+  raw_transcript    String?
+  ai_response       String?
+  processing_status String               @default("completed") // "started", "completed", "failed"
+  feedback          CorrectionFeedback[]
+
+  @@index([session_id, question_number])
+}
+
+model CorrectionFeedback {
+  id             String            @id @default(cuid())
+  message_id     String
+  message        AssessmentMessage @relation(fields: [message_id], references: [id], onDelete: Cascade)
+  original_text  String
+  corrected_text String
+  explanation    String
+  feedback_type  String            // "grammar", "word_choice", "sentence_structure", "article", "preposition", "tense", "filler", "hesitation", "natural_expression", "pronunciation"
+  start_position Int?
+  end_position   Int?
+
+  @@index([message_id])
+  @@index([feedback_type])
+}
+
+model AssessmentClassification {
+  id             String            @id @default(cuid())
+  session_id     String            @unique
+  session        AssessmentSession @relation(fields: [session_id], references: [id], onDelete: Cascade)
+  predicted_cefr String            // "A1", "A2", "B1", "B2", "C1", "C2"
+  model_name     String
+  model_version  String?
+  classified_at  DateTime          @default(now())
+}
