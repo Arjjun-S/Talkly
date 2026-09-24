@@ -1,100 +1,106 @@
 #!/usr/bin/env python3
-"""Download raw UniversalCEFR datasets and record their actual schemas.
-
-Raw Hugging Face datasets are stored with ``save_to_disk`` and are never
-modified by the later preprocessing stage.
 """
-from __future__ import annotations
+inspect_datasets.py
+Inspecting each of the 4 datasets independently before merging.
+Generates dataset_comparison.csv under ML/PreProcessing/
+"""
 
-import argparse
-import json
-from pathlib import Path
-
+import os
 import pandas as pd
-from datasets import DatasetDict, load_dataset, load_from_disk
+import json
 
-ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT / "data"
-OUT_DIR = Path(__file__).resolve().parent
-DATASETS = {
-    "cambridge_exams_en": "UniversalCEFR/cambridge_exams_en",
-    "elg_cefr_en": "UniversalCEFR/elg_cefr_en",
-    "readme_en": "UniversalCEFR/readme_en",
-    "cefr_sp_en": "UniversalCEFR/cefr_sp_en",
-}
-TEXT_CANDIDATES = ("text", "sentence", "content", "document", "prompt")
-LABEL_CANDIDATES = ("cefr_level", "cefr", "level", "label")
-REFERENCE_CANDIDATES = ("reference", "source_name", "source", "title")
-LICENSE_CANDIDATES = ("license",)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.path.abspath(os.path.join(BASE_DIR, '../data'))
+OUTPUT_CSV = os.path.join(BASE_DIR, 'dataset_comparison.csv')
 
+DATASET_NAMES = [
+    "cambridge_exams_en",
+    "elg_cefr_en",
+    "readme_en",
+    "cefr_sp_en"
+]
 
-def choose(columns: list[str], candidates: tuple[str, ...]) -> str | None:
-    return next((column for column in candidates if column in columns), None)
+def inspect_all():
+    print("========================================")
+    print("      INSPECTING CEFR DATASETS")
+    print("========================================")
 
+    comparison_rows = []
 
-def combined_frame(ds: DatasetDict) -> pd.DataFrame:
-    return pd.concat([split.to_pandas() for split in ds.values()], ignore_index=True)
+    for name in DATASET_NAMES:
+        csv_path = os.path.join(DATA_DIR, name, 'raw_data.csv')
+        if not os.path.exists(csv_path):
+            print(f"Error: {csv_path} not found!")
+            continue
 
+        df = pd.read_csv(csv_path)
 
-def inspect_one(name: str, repo: str, download: bool) -> tuple[dict, dict]:
-    raw_path = DATA_DIR / name / "raw_dataset"
-    if download or not raw_path.exists():
-        print(f"Downloading {repo} …")
-        dataset = load_dataset(repo)
-        raw_path.parent.mkdir(parents=True, exist_ok=True)
-        dataset.save_to_disk(str(raw_path))
-    else:
-        print(f"Using preserved raw dataset: {raw_path}")
-        dataset = load_from_disk(str(raw_path))
+        print(f"\n----------------------------------------")
+        print(f"DATASET: {name}")
+        print(f"----------------------------------------")
+        print(f"Number of records: {len(df)}")
+        print(f"Number of columns: {len(df.columns)}")
+        print(f"Column names: {list(df.columns)}")
+        print("\nData Types:")
+        for col, dtype in df.dtypes.items():
+            print(f"  - {col}: {dtype}")
 
-    if not isinstance(dataset, DatasetDict):
-        dataset = DatasetDict({"train": dataset})
-    frame = combined_frame(dataset)
-    columns = list(frame.columns)
-    text_column = choose(columns, TEXT_CANDIDATES)
-    label_column = choose(columns, LABEL_CANDIDATES)
-    reference_column = choose(columns, REFERENCE_CANDIDATES)
-    license_column = choose(columns, LICENSE_CANDIDATES)
-    levels = sorted(frame[label_column].dropna().astype(str).unique().tolist()) if label_column else []
-    class_counts = frame[label_column].value_counts(dropna=False).to_dict() if label_column else {}
-    licenses = sorted(frame[license_column].dropna().astype(str).unique().tolist()) if license_column else []
-    detail = {
-        "dataset_name": name, "repository": repo, "splits": {split: len(data) for split, data in dataset.items()},
-        "record_count": len(frame), "column_count": len(columns), "columns": columns,
-        "dtypes": {column: str(dtype) for column, dtype in frame.dtypes.items()},
-        "null_counts": {column: int(value) for column, value in frame.isna().sum().items()},
-        "unique_counts": {column: int(frame[column].nunique(dropna=True)) for column in columns},
-        "cefr_levels": levels, "class_counts": {str(key): int(value) for key, value in class_counts.items()},
-        "examples": frame.head(3).where(pd.notna(frame.head(3)), None).to_dict(orient="records"),
-        "text_column_candidates": [column for column in columns if column in TEXT_CANDIDATES],
-        "label_column_candidates": [column for column in columns if column in LABEL_CANDIDATES],
-        "reference_column_candidates": [column for column in columns if column in REFERENCE_CANDIDATES],
-        "license_column_candidates": [column for column in columns if column in LICENSE_CANDIDATES],
-        "text_column": text_column, "label_column": label_column,
-        "reference_column": reference_column, "license_column": license_column, "licenses": licenses,
-    }
-    row = {
-        "dataset_name": name, "record_count": len(frame), "column_count": len(columns),
-        "columns": ", ".join(columns), "text_column": text_column or "", "label_column": label_column or "",
-        "cefr_levels": ", ".join(levels), "null_count": int(frame.isna().sum().sum()),
-        "license": " | ".join(licenses),
-    }
-    return detail, row
+        print("\nNull Values Per Column:")
+        null_counts = df.isnull().sum().to_dict()
+        for col, null_c in null_counts.items():
+            print(f"  - {col}: {null_c}")
 
+        print("\nUnique Values Per Column:")
+        for col in df.columns:
+            print(f"  - {col}: {df[col].nunique()}")
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--download", action="store_true", help="Refresh raw exports from Hugging Face.")
-    args = parser.parse_args()
-    details, rows = [], []
-    for name, repo in DATASETS.items():
-        detail, row = inspect_one(name, repo, args.download)
-        details.append(detail)
-        rows.append(row)
-    (OUT_DIR / "inspection_details.json").write_text(json.dumps(details, indent=2, ensure_ascii=False), encoding="utf-8")
-    pd.DataFrame(rows).to_csv(OUT_DIR / "dataset_comparison.csv", index=False)
-    print(f"Wrote {OUT_DIR / 'dataset_comparison.csv'} and inspection_details.json")
+        # CEFR inspection
+        cefr_col = 'cefr_level' if 'cefr_level' in df.columns else None
+        text_col = 'text' if 'text' in df.columns else None
+        license_col = 'license' if 'license' in df.columns else None
 
+        cefr_levels_present = []
+        cefr_class_counts = {}
+        if cefr_col and cefr_col in df.columns:
+            cefr_levels_present = sorted([str(x) for x in df[cefr_col].dropna().unique()])
+            cefr_class_counts = df[cefr_col].value_counts().to_dict()
+            print("\nCEFR Levels Present:")
+            print(f"  {cefr_levels_present}")
+            print("\nCEFR Class Counts:")
+            for k, v in sorted(cefr_class_counts.items()):
+                print(f"  {k}: {v}")
 
-if __name__ == "__main__":
-    main()
+        licenses_present = []
+        if license_col and license_col in df.columns:
+            licenses_present = list(df[license_col].dropna().unique())
+            print(f"\nLicense Info: {licenses_present}")
+
+        print("\nExample Record (First Row):")
+        example_dict = df.iloc[0].to_dict() if len(df) > 0 else {}
+        for k, v in example_dict.items():
+            v_str = str(v)
+            if len(v_str) > 100:
+                v_str = v_str[:97] + '...'
+            print(f"  {k}: {v_str}")
+
+        # Summary row for dataset_comparison.csv
+        total_nulls = sum(null_counts.values())
+        comparison_rows.append({
+            'dataset_name': name,
+            'record_count': len(df),
+            'column_count': len(df.columns),
+            'columns': "; ".join(df.columns),
+            'text_column': text_col or 'N/A',
+            'label_column': cefr_col or 'N/A',
+            'cefr_levels': "; ".join(cefr_levels_present),
+            'null_count': total_nulls,
+            'license': "; ".join([str(l) for l in licenses_present]) if licenses_present else 'Unknown'
+        })
+
+    # Save dataset_comparison.csv
+    comp_df = pd.DataFrame(comparison_rows)
+    comp_df.to_csv(OUTPUT_CSV, index=False)
+    print(f"\nSaved dataset comparison CSV to: {OUTPUT_CSV}")
+
+if __name__ == '__main__':
+    inspect_all()

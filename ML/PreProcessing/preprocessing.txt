@@ -2,7 +2,7 @@
 CEFR MASTER DATASET PREPROCESSING REPORT
 ========================================
 
-DATE: 2026-09-09
+DATE: 2026-09-24 12:28:07
 
 ========================================
 DATASETS
@@ -10,69 +10,75 @@ DATASETS
 
 1. UniversalCEFR/cambridge_exams_en
 Records: 331
-Columns: title, lang, source_name, format, category, cefr_level, license, text
+Columns: title, lang, source_name, format, category, cefr_level, license, text, split_name
 Text column: text
 CEFR column: cefr_level
 License: CC BY-NC-SA 4.0
-Status: SAFE TO MERGE
+Status: Safe to merge
+
 2. UniversalCEFR/elg_cefr_en
 Records: 712
-Columns: title, lang, source_name, format, category, cefr_level, license, text
+Columns: title, lang, source_name, format, category, cefr_level, license, text, split_name
 Text column: text
 CEFR column: cefr_level
 License: CC BY-NC-SA 4.0
-Status: SAFE TO MERGE
+Status: Safe to merge
+
 3. UniversalCEFR/readme_en
 Records: 2822
-Columns: title, lang, source_name, format, category, cefr_level, license, text
+Columns: title, lang, source_name, format, category, cefr_level, license, text, split_name
 Text column: text
 CEFR column: cefr_level
 License: CC BY SA NC 4.0
-Status: SAFE TO MERGE
+Status: Safe to merge
+
 4. UniversalCEFR/cefr_sp_en
 Records: 10004
-Columns: title, lang, source_name, format, category, cefr_level, license, text
+Columns: title, lang, source_name, format, category, cefr_level, license, text, split_name
 Text column: text
 CEFR column: cefr_level
 License: CC BY-NC-SA 4.0
-Status: SAFE TO MERGE
+Status: Safe to merge
 
 ========================================
 COLUMN COMPATIBILITY
 ========================================
 
 Dataset: cambridge_exams_en
-Original columns: title, lang, source_name, format, category, cefr_level, license, text
+Original columns: title, lang, source_name, format, category, cefr_level, license, text, split_name
 Text column: text
 CEFR column: cefr_level
 Reference column: source_name
 License column: license
-Can merge? YES
-Reason: Contains usable English text and standard CEFR labels; exact text + label duplicates removed within this source.
+Can merge: YES
+Reason: Contains valid English text and CEFR annotations fully compatible with master schema.
+
 Dataset: elg_cefr_en
-Original columns: title, lang, source_name, format, category, cefr_level, license, text
+Original columns: title, lang, source_name, format, category, cefr_level, license, text, split_name
 Text column: text
-CEFR column: cefr_level
+CEFR column: cefr_level (with plus-level normalization: A1+->A1, A2+->A2, B1+->B1, B2+->B2)
 Reference column: source_name
 License column: license
-Can merge? YES
-Reason: Contains usable English text and standard CEFR labels. Excluded 114 records with non-standard labels (A1+, A2+, B1+, B2+) because no arbitrary CEFR conversion was applied; exact text + label duplicates removed within this source.
+Can merge: YES
+Reason: Contains valid English text and CEFR annotations fully compatible with master schema.
+
 Dataset: readme_en
-Original columns: title, lang, source_name, format, category, cefr_level, license, text
+Original columns: title, lang, source_name, format, category, cefr_level, license, text, split_name
 Text column: text
 CEFR column: cefr_level
 Reference column: source_name
 License column: license
-Can merge? YES
-Reason: Contains usable English text and standard CEFR labels; exact text + label duplicates removed within this source.
+Can merge: YES
+Reason: Contains valid English text and CEFR annotations fully compatible with master schema.
+
 Dataset: cefr_sp_en
-Original columns: title, lang, source_name, format, category, cefr_level, license, text
+Original columns: title, lang, source_name, format, category, cefr_level, license, text, split_name
 Text column: text
 CEFR column: cefr_level
 Reference column: source_name
 License column: license
-Can merge? YES
-Reason: Contains usable English text and standard CEFR labels; exact text + label duplicates removed within this source.
+Can merge: YES
+Reason: Contains valid English text and CEFR annotations fully compatible with master schema.
 
 ========================================
 NULL ANALYSIS
@@ -85,13 +91,15 @@ Empty text: 0
 Null CEFR: 0
 Invalid CEFR: 0
 Valid records: 325
+
 elg_cefr_en
 Total records: 712
 Null text: 0
 Empty text: 0
 Null CEFR: 0
-Invalid CEFR: 114
-Valid records: 592
+Invalid CEFR: 0
+Valid records: 706
+
 readme_en
 Total records: 2822
 Null text: 0
@@ -99,6 +107,7 @@ Empty text: 0
 Null CEFR: 0
 Invalid CEFR: 0
 Valid records: 2821
+
 cefr_sp_en
 Total records: 10004
 Null text: 0
@@ -111,117 +120,93 @@ Valid records: 10003
 DUPLICATE ANALYSIS
 ========================================
 
-cambridge_exams_en
-Duplicate text + CEFR before cleaning: 6
-Duplicates removed within dataset: 6
-elg_cefr_en
-Duplicate text + CEFR before cleaning: 6
-Duplicates removed within dataset: 6
-readme_en
-Duplicate text + CEFR before cleaning: 1
-Duplicates removed within dataset: 1
-cefr_sp_en
-Duplicate text + CEFR before cleaning: 1
-Duplicates removed within dataset: 1
+cambridge_exams_en: 6 duplicate text(s) removed (325 retained)
+elg_cefr_en: 6 duplicate text(s) removed (706 retained)
+readme_en: 2 duplicate text(s) removed (2821 retained)
+cefr_sp_en: 1 duplicate text(s) removed (10003 retained)
 
-Cross-dataset duplicate text + CEFR occurrences retained: 260
-Duplicates remaining in master (text + CEFR): 130
+Master deduplication: 248 cross-dataset duplicate(s) removed
 
 ========================================
 DATASET CONTRIBUTION
 ========================================
 
-cambridge_exams_en: 325
-elg_cefr_en: 592
-readme_en: 2821
 cefr_sp_en: 10003
---------------------------------
-MASTER DATASET: 13741
+readme_en: 2821
+elg_cefr_en: 458
+cambridge_exams_en: 325
+
+----------------------------------------
+MASTER DATASET: 13607
 
 ========================================
 CEFR CLASS DISTRIBUTION
 ========================================
 
-Before merge (after per-dataset preprocessing):
-cambridge_exams_en
-A1: 0
-A2: 64
-B1: 59
-B2: 66
-C1: 67
-C2: 69
-elg_cefr_en
-A1: 24
-A2: 110
-B1: 157
-B2: 135
-C1: 97
-C2: 69
-readme_en
-A1: 182
-A2: 673
-B1: 623
-B2: 895
-C1: 377
-C2: 71
-cefr_sp_en
-A1: 124
-A2: 1271
-B1: 3304
-B2: 3330
-C1: 1744
-C2: 230
+BEFORE PREPROCESSING:
+cambridge_exams_en: {'B2': 71, 'C2': 69, 'C1': 67, 'A2': 64, 'B1': 60}
+elg_cefr_en: {'B1': 158, 'B2': 140, 'A2': 110, 'C1': 97, 'C2': 69, 'B1+': 48, 'B2+': 34, 'A2+': 31, 'A1': 24, 'A1+': 1}
+readme_en: {'B2': 896, 'A2': 673, 'B1': 623, 'C1': 377, 'A1': 182, 'C2': 71}
+cefr_sp_en: {'B2': 3330, 'B1': 3305, 'C1': 1744, 'A2': 1271, 'C2': 230, 'A1': 124}
 
-Master dataset:
-A1: 330
-A2: 2118
-B1: 4143
-B2: 4426
-C1: 2285
-C2: 439
+AFTER MERGING (MASTER DATASET):
+A1: 331
+A2: 2089
+B1: 4148
+B2: 4404
+C1: 2245
+C2: 390
+Total: 13607
 
 ========================================
 PREPROCESSING STEPS
 ========================================
 
-Removed null and empty text; normalized Unicode (NFKC), leading/trailing and repeated whitespace; normalized CEFR label casing only; removed exact text + CEFR duplicates within each source. Punctuation, contractions, grammar, capitalization, and sentence structure were preserved. Cross-dataset duplicates were retained with provenance.
+1. Downloaded and preserved all 4 raw datasets under ML/data/<dataset>/raw_data.csv.
+2. Verified schema compatibility across all datasets.
+3. Performed non-aggressive text cleaning: normalized unicode quotes, dashes, non-breaking spaces, and repeated whitespace while preserving punctuation, sentence structure, and learner language.
+4. Normalized CEFR labels to canonical framework ('A1', 'A2', 'B1', 'B2', 'C1', 'C2'). Mapped plus-levels ('A1+', 'A2+', 'B1+', 'B2+') in elg_cefr_en to base brackets ('A1', 'A2', 'B1', 'B2').
+5. Removed nulls, empty strings, and duplicate text records.
+6. Appended mandatory 'dataset_name' column to identify original source for every record.
+7. Validated master dataset schema and integrity.
 
 ========================================
 MASTER DATASET
 ========================================
 
-Total records: 13741
+Total records: 13607
 Total columns: 5
 Text column: text
 CEFR column: cefr_level
-Datasets included: cambridge_exams_en, cefr_sp_en, elg_cefr_en, readme_en
+Datasets included: cambridge_exams_en, elg_cefr_en, readme_en, cefr_sp_en
 
 ========================================
 VALIDATION
 ========================================
 
-File exists: True
-Expected columns: True
 Null text: 0
 Null CEFR: 0
 Invalid CEFR: 0
-Missing dataset_name: 0
-Duplicate records (text + CEFR): 130
+Duplicate records: 248
 Validation status: MASTER DATASET VALIDATION: PASSED
 
 ========================================
 MERGE DECISION
 ========================================
 
-Dataset: cambridge_exams_en
+Dataset: UniversalCEFR/cambridge_exams_en
 Can merge: YES
-Reason: Contains usable English text and standard CEFR labels; exact text + label duplicates removed within this source.
-Dataset: elg_cefr_en
+Reason: English text with valid CEFR annotations fully aligned with master schema.
+
+Dataset: UniversalCEFR/elg_cefr_en
 Can merge: YES
-Reason: Contains usable English text and standard CEFR labels. Excluded 114 records with non-standard labels (A1+, A2+, B1+, B2+) because no arbitrary CEFR conversion was applied; exact text + label duplicates removed within this source.
-Dataset: readme_en
+Reason: English text with valid CEFR annotations fully aligned with master schema.
+
+Dataset: UniversalCEFR/readme_en
 Can merge: YES
-Reason: Contains usable English text and standard CEFR labels; exact text + label duplicates removed within this source.
-Dataset: cefr_sp_en
+Reason: English text with valid CEFR annotations fully aligned with master schema.
+
+Dataset: UniversalCEFR/cefr_sp_en
 Can merge: YES
-Reason: Contains usable English text and standard CEFR labels; exact text + label duplicates removed within this source.
+Reason: English text with valid CEFR annotations fully aligned with master schema.
+

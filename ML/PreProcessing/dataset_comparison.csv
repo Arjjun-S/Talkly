@@ -1,5 +1,5 @@
 dataset_name,record_count,column_count,columns,text_column,label_column,cefr_levels,null_count,license
-cambridge_exams_en,331,8,"title, lang, source_name, format, category, cefr_level, license, text",text,cefr_level,"A2, B1, B2, C1, C2",0,CC BY-NC-SA 4.0
-elg_cefr_en,712,8,"title, lang, source_name, format, category, cefr_level, license, text",text,cefr_level,"A1, A1+, A2, A2+, B1, B1+, B2, B2+, C1, C2",0,CC BY-NC-SA 4.0
-readme_en,2822,8,"title, lang, source_name, format, category, cefr_level, license, text",text,cefr_level,"A1, A2, B1, B2, C1, C2",0,CC BY SA NC 4.0
-cefr_sp_en,10004,8,"title, lang, source_name, format, category, cefr_level, license, text",text,cefr_level,"A1, A2, B1, B2, C1, C2",0,CC BY-NC-SA 4.0
+cambridge_exams_en,331,9,title; lang; source_name; format; category; cefr_level; license; text; split_name,text,cefr_level,A2; B1; B2; C1; C2,0,CC BY-NC-SA 4.0
+elg_cefr_en,712,9,title; lang; source_name; format; category; cefr_level; license; text; split_name,text,cefr_level,A1; A1+; A2; A2+; B1; B1+; B2; B2+; C1; C2,0,CC BY-NC-SA 4.0
+readme_en,2822,9,title; lang; source_name; format; category; cefr_level; license; text; split_name,text,cefr_level,A1; A2; B1; B2; C1; C2,0,CC BY SA NC 4.0
+cefr_sp_en,10004,9,title; lang; source_name; format; category; cefr_level; license; text; split_name,text,cefr_level,A1; A2; B1; B2; C1; C2,0,CC BY-NC-SA 4.0
