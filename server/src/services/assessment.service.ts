@@ -14,7 +14,7 @@ export interface AssessmentFeedbackItem {
 export interface AssessmentLlmOutput {
   response: string;
   feedback: AssessmentFeedbackItem[];
-  next_question: string;
+  next_question: string | null;
   conversation_complete: boolean;
 }
 
@@ -28,9 +28,22 @@ export interface ProcessTurnResult {
   classification?: ClassificationResult | null;
 }
 
+export const CANONICAL_QUESTIONS: Record<number, string> = {
+  1: "How was your day?",
+  2: "Tell me about yourself.",
+  3: "What do you do for fun?",
+  4: "What did you do yesterday?",
+  5: "What are your plans tomorrow?",
+  6: "What do you enjoy most?",
+  7: "Where would you like to travel?",
+  8: "Tell me about a problem you solved.",
+  9: "Does technology make life better?",
+  10: "Do you have a question for me?",
+};
+
 export class AssessmentService {
   private classificationService = new ClassificationService();
-  public static readonly STATIC_QUESTION_1 = "Hello! I'm your English tutor Alex today. How was your day?";
+  public static readonly STATIC_QUESTION_1 = "How was your day?";
 
   // Start new assessment session
   async startSession(userId?: string): Promise<{ sessionId: string; questionNumber: number; initialQuestion: string }> {
@@ -131,16 +144,42 @@ export class AssessmentService {
       };
     });
 
+    // Determine short response and next question
+    // Ensure response is short (1 sentence or 2 very short sentences)
+    let shortResponse = (llmResult.response || 'Nice!').trim();
+    if (shortResponse.length > 80) {
+      const sentenceMatch = shortResponse.match(/^([^.!?]+[.!?])/);
+      if (sentenceMatch) {
+        shortResponse = sentenceMatch[1].trim();
+      }
+    }
+
+    let nextQuestion = '';
+    if (!isLastQuestion) {
+      const nextQNum = questionNumber + 1;
+      const rawNext = (llmResult.next_question || '').trim();
+      // Ensure question is short and not explanatory
+      if (
+        rawNext &&
+        rawNext.length < 80 &&
+        !rawNext.toLowerCase().includes('test') &&
+        !rawNext.toLowerCase().includes('understand') &&
+        !rawNext.toLowerCase().includes('assess')
+      ) {
+        nextQuestion = rawNext;
+      } else {
+        nextQuestion = CANONICAL_QUESTIONS[nextQNum] || "What else would you like to share?";
+      }
+    }
+
     // Determine what Alex speaks via TTS
-    // For Q1-Q9: Alex speaks response + asks next question naturally
-    // For Q10: Alex speaks response + concludes session
+    // For Q1-Q9: Alex speaks short response + short next question
+    // For Q10: Alex speaks short concluding response
     let spokenText = '';
     if (isLastQuestion) {
-      spokenText = llmResult.response;
-    } else if (llmResult.next_question) {
-      spokenText = `${llmResult.response} ${llmResult.next_question}`.trim();
+      spokenText = shortResponse || "Good question! I have to go now. See you!";
     } else {
-      spokenText = llmResult.response;
+      spokenText = `${shortResponse} ${nextQuestion}`.trim();
     }
 
     // 5. Save AI response message in DB
@@ -152,28 +191,34 @@ export class AssessmentService {
       aiResponse: JSON.stringify(llmResult),
     });
 
-    // 6. Handle completion & CEFR classification after Question 10
+    // 6. Strict Safeguard: conversation_complete ONLY on Question 10!
+    // Never allow early termination at Q6 or earlier!
+    const conversationComplete = isLastQuestion;
     let classificationResult: ClassificationResult | null = null;
-    const conversationComplete = isLastQuestion || llmResult.conversation_complete;
 
     if (conversationComplete) {
-      console.log(`[Assessment] Question ${questionNumber} completed. Proceeding to CEFR classification...`);
+      console.log(`[Assessment] Question 10 completed. Validating all 10 responses exist before CEFR classification...`);
+
+      const latestFull = dbService.getFullSession(sessionId);
+      const userMessages = (latestFull?.messages || []).filter((m) => m.speaker === 'user');
+      const answeredNumbers = new Set(userMessages.map((m) => m.question_number));
+      const all10Exist = Array.from({ length: 10 }, (_, i) => i + 1).every((num) => answeredNumbers.has(num));
+
+      if (userMessages.length < 10 || !all10Exist) {
+        console.error(`[Assessment] State safeguard blocked classification: Answered ${userMessages.length}/10 questions (numbers: ${Array.from(answeredNumbers).join(',')}).`);
+        throw new Error(`Cannot complete assessment: Exactly 10 questions must be answered (currently answered: ${userMessages.length}/10).`);
+      }
 
       // Collect all 10 user responses from DB
-      const latestFull = dbService.getFullSession(sessionId);
-      const userResponses = (latestFull?.messages || [])
-        .filter((m) => m.speaker === 'user')
-        .map((m) => {
-          // Find matching AI question for this turn
-          const aiMsg = latestFull?.messages.find(
-            (aim) => aim.speaker === 'ai' && aim.question_number === m.question_number
-          );
-          return {
-            question_number: m.question_number,
-            question: aiMsg ? aiMsg.message : `Question ${m.question_number}`,
-            response: m.raw_transcript || m.message,
-          };
-        });
+      const userResponses = Array.from({ length: 10 }, (_, i) => i + 1).map((qNum) => {
+        const uMsg = userMessages.find((m) => m.question_number === qNum);
+        const aiMsg = latestFull?.messages.find((m) => m.speaker === 'ai' && m.question_number === qNum);
+        return {
+          question_number: qNum,
+          question: aiMsg ? aiMsg.message : (CANONICAL_QUESTIONS[qNum] || `Question ${qNum}`),
+          response: uMsg ? (uMsg.raw_transcript || uMsg.message) : '',
+        };
+      });
 
       // Call ML classification interface
       classificationResult = await this.classificationService.classifyAssessment({
@@ -194,9 +239,9 @@ export class AssessmentService {
     }
 
     return {
-      response: llmResult.response,
+      response: shortResponse,
       spoken_text: spokenText,
-      next_question: isLastQuestion ? '' : llmResult.next_question,
+      next_question: isLastQuestion ? '' : nextQuestion,
       question_number: isLastQuestion ? 10 : questionNumber + 1,
       conversation_complete: conversationComplete,
       feedback: normalizedFeedbacks,
@@ -226,7 +271,7 @@ export class AssessmentService {
 
     const providers: Array<{ name: string; endpoint: string; apiKey: string; model: string; headers?: Record<string, string> }> = [];
 
-    // Prioritize OpenRouter if key exists (as specified in rule 10 & 34)
+    // Prioritize OpenRouter if key exists
     if (openRouterApiKey && openRouterApiKey !== 'your_openrouter_api_key_here') {
       providers.push({
         name: 'OpenRouter',
@@ -261,7 +306,7 @@ export class AssessmentService {
     ];
 
     // Include recent turns for context
-    const recentTurns = history.slice(-6);
+    const recentTurns = history.slice(-4);
     for (const turn of recentTurns) {
       formattedMessages.push({
         role: turn.speaker === 'user' ? 'user' : 'assistant',
@@ -269,10 +314,17 @@ export class AssessmentService {
       });
     }
 
-    // Add current user turn with explicit question number context
+    const nextQNum = questionNumber + 1;
+    const targetNextQ = CANONICAL_QUESTIONS[nextQNum] || '';
+
+    // Add current user turn with explicit question progression instruction
     formattedMessages.push({
       role: 'user',
-      content: `[Current Question ${questionNumber}/10]: "${currentQuestion}"\n[Learner Spoken Answer]: "${rawTranscript}"\nProvide your structured JSON response.`,
+      content: `[Current Question ${questionNumber}/10]: "${currentQuestion}"\n[Learner Spoken Answer]: "${rawTranscript}"\n${
+        isLastQuestion
+          ? '[Instruction]: This is Question 10. Give a 1-sentence friendly goodbye (e.g. "Good question! I have to go now. See you!"), set next_question: null, and set conversation_complete: true.'
+          : `[Instruction]: Give a 1-sentence short reaction (e.g. "Nice!"), then ask Question ${nextQNum} (target: "${targetNextQ}"). Keep the question short and direct without explanations! Set conversation_complete: false.`
+      }`,
     });
 
     let lastError: any = null;
@@ -291,8 +343,8 @@ export class AssessmentService {
             model: provider.model,
             messages: formattedMessages,
             response_format: { type: 'json_object' },
-            temperature: 0.7,
-            max_tokens: 600,
+            temperature: 0.6,
+            max_tokens: 300,
           }),
         });
 
@@ -305,7 +357,7 @@ export class AssessmentService {
 
         const data = await response.json();
         const content = data.choices?.[0]?.message?.content || '';
-        const parsed = this.parseLlmJson(content);
+        const parsed = this.parseLlmJson(content, isLastQuestion, nextQNum);
         if (parsed) {
           return parsed;
         }
@@ -319,7 +371,7 @@ export class AssessmentService {
     return this.generateFallbackLlmOutput(questionNumber, rawTranscript, isLastQuestion);
   }
 
-  private parseLlmJson(rawText: string): AssessmentLlmOutput | null {
+  private parseLlmJson(rawText: string, isLastQuestion: boolean, nextQNum: number): AssessmentLlmOutput | null {
     try {
       const cleaned = rawText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
       const parsed = JSON.parse(cleaned);
@@ -339,11 +391,18 @@ export class AssessmentService {
             }))
         : [];
 
+      // Determine next question: fallback to canonical question if empty and not last question
+      let nextQ = typeof parsed.next_question === 'string' ? parsed.next_question.trim() : '';
+      if (!isLastQuestion && !nextQ) {
+        nextQ = CANONICAL_QUESTIONS[nextQNum] || '';
+      }
+
       return {
         response: parsed.response.trim(),
         feedback,
-        next_question: typeof parsed.next_question === 'string' ? parsed.next_question.trim() : '',
-        conversation_complete: Boolean(parsed.conversation_complete),
+        next_question: isLastQuestion ? null : nextQ,
+        // Enforce conversation_complete ONLY if isLastQuestion
+        conversation_complete: isLastQuestion,
       };
     } catch {
       return null;
@@ -353,41 +412,33 @@ export class AssessmentService {
   private generateFallbackLlmOutput(questionNumber: number, rawTranscript: string, isLastQuestion: boolean): AssessmentLlmOutput {
     if (isLastQuestion) {
       return {
-        response: "That's a great question! I love helping students learn English every day. It's been wonderful chatting with you, but that's all for our session today. Great job!",
+        response: "Good question! I have to go now. See you soon!",
         feedback: [],
-        next_question: '',
+        next_question: null,
         conversation_complete: true,
       };
     }
 
-    const defaultNextQuestions = [
-      "Can you tell me a little about yourself and what you like to do?",
-      "What do you usually do in your free time or on weekends?",
-      "Tell me about something fun or memorable you did recently.",
-      "What are you planning to do over the next few days?",
-      "What is something you really enjoy, and why do you like it so much?",
-      "If you could travel anywhere in the world, where would you go?",
-      "Tell me about a problem or challenge you faced recently and how you solved it.",
-      "Do you think technology makes people's lives better? Why or why not?",
-      "Before we finish, is there anything you would like to ask me?",
-    ];
+    const nextQNum = questionNumber + 1;
+    const nextQ = CANONICAL_QUESTIONS[nextQNum] || "What else would you like to share?";
 
-    const nextQ = defaultNextQuestions[questionNumber - 1] || "What else would you like to share?";
+    const shortReplies: Record<number, string> = {
+      1: "Nice!",
+      2: "That sounds good.",
+      3: "Cool!",
+      4: "Sounds like a busy day.",
+      5: "Great plans!",
+      6: "That's wonderful.",
+      7: "What a great destination!",
+      8: "Good job solving that.",
+      9: "Interesting thought!",
+    };
 
-    // Detect basic past tense error example if user said "go yesterday"
-    const feedback: AssessmentFeedbackItem[] = [];
-    if (/\bgo\b/i.test(rawTranscript) && /\byesterday\b/i.test(rawTranscript)) {
-      feedback.push({
-        original_text: 'go',
-        corrected_text: 'went',
-        explanation: "Use the past tense 'went' because 'yesterday' refers to a completed past event.",
-        feedback_type: 'tense',
-      });
-    }
+    const reply = shortReplies[questionNumber] || "Nice!";
 
     return {
-      response: "That's really interesting! Thank you for sharing that with me.",
-      feedback,
+      response: reply,
+      feedback: [],
       next_question: nextQ,
       conversation_complete: false,
     };

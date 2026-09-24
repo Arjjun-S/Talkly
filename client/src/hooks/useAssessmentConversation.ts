@@ -87,7 +87,7 @@ export function useAssessmentConversation(initialSessionId?: string | null) {
           const lastAiMsg = [...(data.messages || [])]
             .reverse()
             .find((m) => m.speaker === 'ai');
-          setCurrentQuestion(lastAiMsg ? lastAiMsg.message : '');
+          setCurrentQuestion(lastAiMsg ? lastAiMsg.message : 'How was your day?');
           setFlowState('SPEAKING');
         }
       })
@@ -103,7 +103,7 @@ export function useAssessmentConversation(initialSessionId?: string | null) {
     };
   }, [initialSessionId]);
 
-  // Start Level 1 Assessment with static Question 1
+  // Start Level 1 Assessment with static Question 1 ("How was your day?")
   const startAssessment = useCallback(async () => {
     if (isProcessingRef.current) return;
     isProcessingRef.current = true;
@@ -135,7 +135,7 @@ export function useAssessmentConversation(initialSessionId?: string | null) {
         window.history.replaceState({ sessionId: startData.sessionId }, '', newUrl);
       }
 
-      // Alex speaks static Question 1
+      // Alex speaks static Question 1 ("How was your day?")
       setFlowState('SPEAKING');
       setAvatarState('speaking');
       console.log('[Assessment] Speaking static Question 1:', startData.initialQuestion);
@@ -233,9 +233,12 @@ export function useAssessmentConversation(initialSessionId?: string | null) {
 
       setMessages((prev) => [...prev, userTurn, aiTurn]);
 
-      // 3. Handle completion after Question 10
-      if (result.conversation_complete || currentQNum >= 10) {
-        console.log('[Assessment] Assessment finished! Tutor speaking closing remark...');
+      // 3. Strict Safeguard: ONLY finish when Question 10 has been answered!
+      // Never allow early termination at Q6 or any question < 10.
+      const isFinished = currentQNum >= 10;
+
+      if (isFinished) {
+        console.log('[Assessment] Question 10 completed! Tutor speaking closing remark...');
         setFlowState('SPEAKING');
         setAvatarState('speaking');
         await speak(result.spoken_text);
@@ -255,14 +258,15 @@ export function useAssessmentConversation(initialSessionId?: string | null) {
           setFlowState('RESULT');
         }
       } else {
-        // Questions 2-9: advance question number and set next question
-        setQuestionNumber(result.question_number);
+        // Questions 1 to 9: ALWAYS advance to the next question in the 1-10 sequence
+        const nextQNum = Math.min(10, currentQNum + 1);
+        setQuestionNumber(nextQNum);
         setCurrentQuestion(result.next_question);
 
-        // Alex speaks response + next question
+        // Alex speaks short reaction + short next question
         setFlowState('SPEAKING');
         setAvatarState('speaking');
-        console.log('[Assessment] Tutor speaking response for turn:', currentQNum);
+        console.log(`[Assessment] Tutor speaking response for turn ${currentQNum}, next is Q${nextQNum}`);
         await speak(result.spoken_text);
         setAvatarState('idle');
       }
