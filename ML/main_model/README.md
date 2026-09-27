@@ -3,8 +3,8 @@
 ## 1. Selected Model Information
 - **Selected Architecture**: DeBERTa-v3-base (`deberta_v3_base`)
 - **HuggingFace Base Model**: `microsoft/deberta-v3-base`
-- **Test Accuracy**: 0.0000
-- **Macro F1**: 0.0000
+- **Test Accuracy**: 0.6503
+- **Macro F1**: 0.5870
 - **Selection Metric**: Highest measured Test Accuracy among DeBERTa-v3-base, RoBERTa-base, and DistilRoBERTa.
 
 ## 2. Selection Rationale

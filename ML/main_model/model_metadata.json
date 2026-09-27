@@ -2,10 +2,10 @@
     "selected_model": "deberta_v3_base",
     "model_name": "DeBERTa-v3-base",
     "base_model": "microsoft/deberta-v3-base",
-    "test_accuracy": 0.0,
-    "macro_f1": 0.0,
-    "macro_precision": 0.0,
-    "macro_recall": 0.0,
+    "test_accuracy": 0.6503,
+    "macro_f1": 0.587,
+    "macro_precision": 0.6655,
+    "macro_recall": 0.5503,
     "selection_metric": "test_accuracy",
     "random_seed": 42
 }

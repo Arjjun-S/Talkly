@@ -1,0 +1,80 @@
+MODEL: DeBERTa-v3-base
+BASE MODEL: microsoft/deberta-v3-base
+
+DATASET:
+/content/ML/data/masterDataset.csv
+
+SEED:
+42
+
+TRAIN SAMPLES:
+10885
+
+VALIDATION SAMPLES:
+1361
+
+TEST SAMPLES:
+1361
+
+EPOCHS:
+3
+
+MAX LENGTH:
+512
+
+LEARNING RATE:
+2e-05
+
+BATCH SIZE:
+4
+
+DEVICE:
+CUDA
+
+-----------------------------------
+VALIDATION RESULTS
+-----------------------------------
+
+Accuracy: 0.6378
+Precision Macro: 0.6439
+Recall Macro: 0.5652
+F1 Macro: 0.5948
+
+-----------------------------------
+TEST RESULTS
+-----------------------------------
+
+Accuracy: 0.6503
+Precision Macro: 0.6655
+Recall Macro: 0.5503
+F1 Macro: 0.5870
+Weighted F1: 0.6470
+
+-----------------------------------
+CLASSIFICATION REPORT
+-----------------------------------
+
+              precision    recall  f1-score   support
+
+          A1       0.63      0.36      0.46        33
+          A2       0.63      0.61      0.62       209
+          B1       0.64      0.69      0.66       415
+          B2       0.66      0.71      0.68       441
+          C1       0.67      0.59      0.63       224
+          C2       0.76      0.33      0.46        39
+
+    accuracy                           0.65      1361
+   macro avg       0.67      0.55      0.59      1361
+weighted avg       0.65      0.65      0.65      1361
+
+-----------------------------------
+MODEL SIZE
+-----------------------------------
+
+714.16 MB
+
+-----------------------------------
+TRAINING TIME
+-----------------------------------
+
+3253.62 seconds

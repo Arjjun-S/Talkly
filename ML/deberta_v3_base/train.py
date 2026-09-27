@@ -154,7 +154,11 @@ def main():
     # 4. Execute Training
     print("\nStarting fine-tuning...")
     t0 = time.time()
-    train_result = trainer.train()
+    training_result = trainer.train(
+    resume_from_checkpoint=os.path.join(
+        BASE_DIR, "results", "checkpoint-5444"
+    )
+)
     t1 = time.time()
     training_time = t1 - t0
     print(f"Training complete in {training_time:.2f} seconds.")
